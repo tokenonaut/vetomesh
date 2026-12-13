@@ -1,0 +1,29 @@
+[Unit]
+Description=VetoMesh enrolled CRI reader for %i
+After=systemd-tmpfiles-setup.service
+
+[Service]
+Type=exec
+User=vm-cri-%i
+Group=vm-cri-%i
+ExecStart=/usr/libexec/vetomesh/vetomesh-cri-read-proxy serve %i
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+TemporaryFileSystem=/run:ro
+BindReadOnlyPaths=/run/k3s/containerd/containerd.sock /run/vetomesh-cri-read/%i
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+TasksMax=32
+MemoryMax=128M

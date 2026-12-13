@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a version tag on main history
+        run: |
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_SHA^{commit}")"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          python3 -B scripts/release.py --check-version "$GITHUB_REF_NAME"
+
+  checks:
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build and verify the Linux amd64 archive
+        shell: bash
+        run: |
+          make tools PYTHON=python
+          make release PYTHON=python VERSION="$GITHUB_REF_NAME"
+          cd "build/release/$GITHUB_REF_NAME"
+          sha256sum --check --strict SHA256SUMS
+          name="vetomesh-$GITHUB_REF_NAME-linux-amd64"
+          tar -xzf "$name.tar.gz"
+          "./$name/vetomesh" validate "$name/scenario.example.yaml" |
+            jq -e '.valid == true and .activationAuthorized == false'
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-${{ github.run_attempt }}
+          path: |
+            build/release/${{ github.ref_name }}/*.tar.gz
+            build/release/${{ github.ref_name }}/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+      - name: Verify the tag and create a new GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          archive="vetomesh-$tag-linux-amd64.tar.gz"
+          sha256sum "$archive" | cmp - SHA256SUMS
+          tags=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if grep -Fxq "$tag" <<< "$tags"; then
+            echo "A release or draft already exists for $tag" >&2
+            exit 1
+          fi
+          # The commits endpoint resolves both annotated and lightweight tags.
+          target=$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)
+          test "$target" = "$GITHUB_SHA"
+          options=()
+          if [[ "$tag" == *-rc.* ]]; then
+            options+=(--prerelease --latest=false)
+          fi
+          gh release create "$tag" "$archive" SHA256SUMS --verify-tag "${options[@]}" \
+            --title "VetoMesh $tag" --generate-notes \
+            --notes "Linux amd64 tools for evaluation. CVE scenarios remain UNTESTED. This release grants no activation authority. See https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/releases.md for verification instructions."

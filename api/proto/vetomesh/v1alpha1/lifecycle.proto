@@ -1,0 +1,517 @@
+syntax = "proto3";
+package vetomesh.v1alpha1;
+option go_package = "github.com/tokenonaut/vetomesh/api/gen/vetomesh/v1alpha1;vetomeshv1alpha1";
+
+import "vetomesh/v1alpha1/options.proto";
+import "vetomesh/v1alpha1/scenario.proto";
+
+message InterfaceName {
+  enum Value {
+    UNSPECIFIED = 0;
+    Feed = 1;
+    Inventory = 2;
+    Analyzer = 3;
+    Detector = 4;
+    Enforcer = 5;
+    Validator = 6;
+    Enricher = 7;
+    Exporter = 8;
+    Responder = 9;
+    ProgramProvider = 10;
+  }
+}
+
+message ErrorCode {
+  enum Value {
+    UNSPECIFIED = 0;
+    INVALID_ARGUMENT = 1;
+    UNSUPPORTED_VERSION = 2;
+    UNSUPPORTED = 3;
+    PERMISSION_DENIED = 4;
+    INTEGRITY_FAILED = 5;
+    APPLICABILITY_UNKNOWN = 6;
+    VALIDATION_REQUIRED = 7;
+    VALIDATION_FAILED = 8;
+    COVERAGE_MISMATCH = 9;
+    CONFLICT = 10;
+    GENERATION_CONFLICT = 11;
+    STALE_FENCE = 12;
+    RECOVERY_SUPPRESSED = 13;
+    PRECONDITION_FAILED = 14;
+    BUDGET_EXCEEDED = 15;
+    EXPIRED = 16;
+    CLOCK_UNTRUSTED = 17;
+    PARTIAL_COMMIT = 18;
+    ROLLBACK_INCOMPLETE = 19;
+    UNAVAILABLE = 20;
+  }
+}
+
+message ProcessScope {
+  enum Value {
+    UNSPECIFIED = 0;
+    HOST = 1;
+    WORKLOAD = 2;
+  }
+}
+
+message CapabilityState {
+  enum Value {
+    UNSPECIFIED = 0;
+    SUPPORTED = 1;
+    UNSUPPORTED = 2;
+    UNKNOWN = 3;
+  }
+}
+
+message PlanMode {
+  enum Value {
+    UNSPECIFIED = 0;
+    AUDIT = 1;
+    ENFORCE = 2;
+  }
+}
+
+message StageMode {
+  enum Value {
+    UNSPECIFIED = 0;
+    NATIVE_INACTIVE = 1;
+    SERIALIZE_ONLY = 2;
+  }
+}
+
+message TransitionMode {
+  enum Value {
+    UNSPECIFIED = 0;
+    ATOMIC = 1;
+    OVERLAP_SAFE = 2;
+    GAPPED = 3;
+  }
+}
+
+message AtomicityScope {
+  enum Value {
+    UNSPECIFIED = 0;
+    NONE = 1;
+    SINGLE_BACKEND_OBJECT = 2;
+    NODE_LOCAL_VERIFIED = 3;
+  }
+}
+
+message ActivationKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    APPLY_PLAN = 1;
+    RENEW_LEASE = 2;
+  }
+}
+
+message LookupKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    TRANSACTION = 1;
+    BINDING = 2;
+  }
+}
+
+message OperationState {
+  enum Value {
+    UNSPECIFIED = 0;
+    PLANNED = 1;
+    STAGED = 2;
+    VALIDATED = 3;
+    ACTIVATING = 4;
+    ACTIVE = 5;
+    DEGRADED = 6;
+    ROLLING_BACK = 7;
+    UNLOADING = 8;
+    UNLOADED = 9;
+    REJECTED = 10;
+    UNKNOWN = 11;
+  }
+}
+
+message CoverageState {
+  enum Value {
+    UNSPECIFIED = 0;
+    VERIFIED = 1;
+    PARTIAL = 2;
+    MISMATCH = 3;
+    UNKNOWN = 4;
+    NOT_APPLICABLE = 5;
+  }
+}
+
+message LeaseState {
+  enum Value {
+    UNSPECIFIED = 0;
+    VALID = 1;
+    EXPIRED = 2;
+    NONE = 3;
+    UNKNOWN = 4;
+  }
+}
+
+message LocalClock {
+  enum Value {
+    UNSPECIFIED = 0;
+    NODE_LOCAL_MONOTONIC = 1;
+  }
+}
+
+message ApplicabilityStatus {
+  enum Value {
+    UNSPECIFIED = 0;
+    AFFECTED = 1;
+    NOT_AFFECTED = 2;
+    FIXED = 3;
+    UNKNOWN = 4;
+  }
+}
+
+message OperationContext {
+  optional string transaction_id = 1 [(format) = "uuid"];
+  optional string idempotency_key = 2 [(format) = "token"];
+  optional string request_digest = 3 [(format) = "digest"];
+  optional string intent_digest = 4 [(nullable) = true, (format) = "digest"];
+  optional string plan_digest = 5 [(nullable) = true, (format) = "digest"];
+  optional uint64 expected_generation = 6 [(nullable) = true];
+  optional uint64 fencing_epoch = 7;
+  optional uint64 recovery_epoch = 8;
+  optional string target_snapshot_digest = 9 [(nullable) = true, (format) = "digest"];
+  optional string requested_at = 10 [(format) = "timestamp"];
+  optional string not_after = 11 [(format) = "timestamp"];
+  optional uint32 max_execution_ms = 12 [(min_value) = 1];
+}
+
+message BundleReference {
+  optional string registry = 1 [(format) = "https_uri"];
+  optional string repository = 2 [(format) = "identifier_path"];
+  optional string digest = 3 [(format) = "digest"];
+  optional string media_type = 4;
+  optional uint64 size_bytes = 5;
+}
+
+message ArtifactReference {
+  optional string bundle_digest = 1 [(format) = "digest"];
+  optional string artifact_id = 2 [(format) = "identifier"];
+  optional string digest = 3 [(format) = "digest"];
+  optional string media_type = 4;
+  optional uint64 size_bytes = 5;
+}
+
+message Identity {
+  optional string plugin_id = 1 [(format) = "identifier"];
+  optional string instance_id = 2 [(format) = "uuid"];
+  optional string image_digest = 3 [(format) = "digest"];
+  optional string abi_version = 4 [(format) = "abi"];
+}
+
+message NodeIdentity {
+  optional string cluster_uid = 1 [(format) = "uuid"];
+  optional string node_uid = 2 [(format) = "uuid"];
+  optional string boot_id = 3 [(format) = "uuid"];
+}
+
+message WorkloadIdentity {
+  optional string pod_uid = 1 [(format) = "uuid"];
+  optional string container_id = 2;
+  optional string image_digest = 3 [(format) = "digest"];
+  optional NodeIdentity node = 4;
+  optional uint64 cgroup_id = 5;
+}
+
+message ProcessIdentity {
+  optional NodeIdentity node = 1;
+  optional ProcessScope.Value process_scope = 2;
+  optional WorkloadIdentity workload = 3 [(nullable) = true];
+  optional uint32 host_pid = 4;
+  optional uint64 pid_namespace_id = 5;
+  optional uint64 start_time_ns = 6;
+}
+
+message AuthorizationReference {
+  optional string policy_id = 1 [(format) = "identifier"];
+  optional string decision_id = 2 [(format) = "uuid"];
+  optional string decision_digest = 3 [(format) = "digest"];
+  optional string expires_at = 4 [(format) = "timestamp"];
+}
+
+message ExternalAttestationReference {
+  optional string artifact_digest = 1 [(format) = "digest"];
+  optional string subject_digest = 2 [(format) = "digest"];
+  optional string predicate_type = 3 [(format) = "https_uri"];
+  optional string locator = 4 [(format) = "https_uri"];
+}
+
+message Violation {
+  optional ErrorCode.Value code = 1;
+  optional string field_path = 2;
+  optional string reason = 3;
+  repeated string affected_target_ids = 4 [(format) = "identifier"];
+}
+
+message Error {
+  optional ErrorCode.Value code = 1;
+  optional string message = 2;
+  optional bool retryable = 3;
+  repeated Violation violations = 4;
+  optional uint64 current_generation = 5 [(nullable) = true];
+}
+
+message TargetSnapshot {
+  optional string digest = 1 [(format) = "digest"];
+  optional string captured_at = 2 [(format) = "timestamp"];
+  optional string expires_at = 3 [(format) = "timestamp"];
+  repeated NodeIdentity nodes = 4;
+  repeated WorkloadIdentity workloads = 5;
+  repeated ProcessIdentity processes = 6;
+  repeated string endpoint_ids = 7 [(format) = "identifier"];
+}
+
+message CapabilityFact {
+  optional string id = 1 [(format) = "identifier"];
+  optional CapabilityState.Value state = 2;
+  optional string evidence_digest = 3 [(nullable) = true, (format) = "digest"];
+  optional string reason = 4;
+}
+
+message SignatureReference {
+  optional string artifact_digest = 1 [(format) = "digest"];
+  optional string signer_policy_id = 2 [(format) = "identifier"];
+  optional string subject_digest = 3 [(format) = "digest"];
+}
+
+message CapabilitySnapshot {
+  optional Identity identity = 1;
+  optional NodeIdentity node = 2;
+  optional string digest = 3 [(format) = "digest"];
+  optional string issued_at = 4 [(format) = "timestamp"];
+  optional string expires_at = 5 [(format) = "timestamp"];
+  repeated InterfaceName.Value interfaces = 6;
+  repeated AdaptationScope.Value scopes = 7;
+  repeated Effect.Value effects = 8;
+  repeated CapabilityFact facts = 9;
+  optional CompatibilityTuple compatibility_tuple = 10;
+  optional SignatureReference signature = 11;
+}
+
+message CandidatePlan {
+  optional string plan_digest = 1 [(format) = "digest"];
+  optional string binding_id = 2 [(format) = "uuid"];
+  optional BundleReference bundle = 3;
+  optional string variant_id = 4 [(format) = "identifier"];
+  optional AdaptationScope.Value adaptation_scope = 5;
+  optional bool requires_restart = 6;
+  optional Effect.Value required_effect = 7;
+  optional Effect.Value delivered_effect = 8;
+  optional PlanMode.Value mode = 9;
+  optional TargetSnapshot targets = 10;
+  optional string capability_snapshot_digest = 11 [(format) = "digest"];
+  repeated ArtifactReference payloads = 12;
+  optional string compatibility_record_id = 13 [(format) = "identifier"];
+  optional Boundary boundary = 14;
+  optional Coverage coverage = 15;
+  optional Privileges privileges = 16;
+  optional Budgets budgets = 17;
+  optional StageMode.Value stage_mode = 18;
+  optional TransitionMode.Value transition_mode = 19;
+  optional AtomicityScope.Value atomicity_scope = 20;
+  optional string transition_description = 21;
+  optional string rollback_plan_digest = 22 [(format) = "digest"];
+  optional Lease active_lease = 23;
+  optional OfflineAction offline_action = 24;
+  optional string expires_at = 25 [(format) = "timestamp"];
+  repeated Violation violations = 26;
+}
+
+message StageReceipt {
+  optional string transaction_id = 1 [(format) = "uuid"];
+  optional string plan_digest = 2 [(format) = "digest"];
+  optional string stage_handle = 3 [(format) = "token"];
+  optional StageMode.Value stage_mode = 4;
+  optional NodeIdentity node = 5;
+  repeated ArtifactReference verified_payloads = 6;
+  repeated string allocated_handles = 7 [(format) = "token"];
+  optional string expires_at = 8 [(format) = "timestamp"];
+}
+
+message ValidationReceipt {
+  optional string transaction_id = 1 [(format) = "uuid"];
+  optional string plan_digest = 2 [(format) = "digest"];
+  optional NodeIdentity node = 3;
+  optional LocalValidation.Value local_validation = 4;
+  repeated string attestation_digests = 5 [(format) = "digest"];
+  optional string compatibility_record_id = 6 [(format) = "identifier"];
+  optional string validated_at = 7 [(format) = "timestamp"];
+  optional string expires_at = 8 [(format) = "timestamp"];
+  repeated Violation violations = 9;
+}
+
+message LocalDeadline {
+  optional NodeIdentity node = 1;
+  optional LocalClock.Value clock = 2;
+  optional uint64 deadline_ns = 3;
+  optional string issued_at = 4 [(format) = "timestamp"];
+  optional uint32 duration_ms = 5 [(min_value) = 1];
+}
+
+message OperationStatus {
+  optional string transaction_id = 1 [(format) = "uuid"];
+  optional string binding_id = 2 [(format) = "uuid"];
+  optional OperationState.Value state = 3;
+  optional uint64 desired_generation = 4;
+  optional uint64 observed_generation = 5;
+  optional uint64 fencing_epoch = 6;
+  optional uint64 recovery_epoch = 7;
+  optional string plan_digest = 8 [(nullable) = true, (format) = "digest"];
+  optional NodeIdentity node = 9;
+  optional string observed_at = 10 [(format) = "timestamp"];
+  repeated string owned_handles = 11 [(format) = "token"];
+  optional CoverageState.Value coverage_state = 12;
+  optional Effect.Value effective_effect = 13 [(nullable) = true];
+  repeated Violation coverage_gaps = 14;
+  optional LeaseState.Value lease_state = 15;
+  optional LocalDeadline lease_deadline = 16 [(nullable) = true];
+  repeated string irreversible_effects = 17;
+  repeated Error errors = 18;
+}
+
+message ProbeRequest {
+  optional OperationContext context = 1;
+  repeated string accepted_abi_versions = 2 [(format) = "identifier"];
+  repeated InterfaceName.Value requested_interfaces = 3;
+  repeated AdaptationScope.Value requested_scopes = 4;
+}
+
+message PlanRequest {
+  optional OperationContext context = 1;
+  optional BundleReference bundle = 2;
+  optional TargetSnapshot targets = 3;
+  optional Effect.Value required_effect = 4;
+  optional AdaptationScope.Value adaptation_scope = 5;
+  optional bool restart_allowed = 6;
+  optional string capability_snapshot_digest = 7 [(format) = "digest"];
+  optional AuthorizationReference authorization = 8;
+}
+
+message StageRequest {
+  optional OperationContext context = 1;
+  optional CandidatePlan plan = 2;
+  optional AuthorizationReference authorization = 3;
+}
+
+message ValidateRequest {
+  optional OperationContext context = 1;
+  optional CandidatePlan plan = 2;
+  optional StageReceipt stage = 3;
+  repeated ExternalAttestationReference attestations = 4;
+  optional AuthorizationReference authorization = 5;
+}
+
+message ActivateRequest {
+  optional OperationContext context = 1;
+  optional CandidatePlan plan = 2;
+  optional StageReceipt stage = 3;
+  optional ValidationReceipt validation = 4;
+  repeated ExternalAttestationReference attestations = 5;
+  optional AuthorizationReference authorization = 6;
+  optional ActivationKind.Value activation_kind = 7;
+}
+
+message StatusRequest {
+  optional OperationContext context = 1;
+  optional LookupKind.Value lookup_kind = 2;
+  optional string lookup_id = 3 [(format) = "uuid"];
+  optional bool require_fresh_observation = 4;
+}
+
+message RollbackRequest {
+  optional OperationContext context = 1;
+  optional string binding_id = 2 [(format) = "uuid"];
+  optional string target_plan_digest = 3 [(format) = "digest"];
+  optional string rollback_plan_digest = 4 [(format) = "digest"];
+  optional AuthorizationReference authorization = 5;
+}
+
+message UnloadRequest {
+  optional OperationContext context = 1;
+  optional string binding_id = 2 [(format) = "uuid"];
+  repeated string owned_handles = 3 [(format) = "token"];
+  optional AuthorizationReference authorization = 4;
+}
+
+message ProbeResult {
+  optional bool ok = 1;
+  oneof outcome {
+    CapabilitySnapshot value = 2;
+    Error error = 3;
+  }
+}
+
+message PlanResult {
+  optional bool ok = 1;
+  oneof outcome {
+    CandidatePlan value = 2;
+    Error error = 3;
+  }
+}
+
+message StageResult {
+  optional bool ok = 1;
+  oneof outcome {
+    StageReceipt value = 2;
+    Error error = 3;
+  }
+}
+
+message ValidateResult {
+  optional bool ok = 1;
+  oneof outcome {
+    ValidationReceipt value = 2;
+    Error error = 3;
+  }
+}
+
+message ActivateResult {
+  optional bool ok = 1;
+  oneof outcome {
+    OperationStatus value = 2;
+    Error error = 3;
+  }
+}
+
+message StatusResult {
+  optional bool ok = 1;
+  oneof outcome {
+    OperationStatus value = 2;
+    Error error = 3;
+  }
+}
+
+message RollbackResult {
+  optional bool ok = 1;
+  oneof outcome {
+    OperationStatus value = 2;
+    Error error = 3;
+  }
+}
+
+message UnloadResult {
+  optional bool ok = 1;
+  oneof outcome {
+    OperationStatus value = 2;
+    Error error = 3;
+  }
+}
+
+service Lifecycle {
+  rpc Probe(ProbeRequest) returns (ProbeResult);
+  rpc Plan(PlanRequest) returns (PlanResult);
+  rpc Stage(StageRequest) returns (StageResult);
+  rpc Validate(ValidateRequest) returns (ValidateResult);
+  rpc Activate(ActivateRequest) returns (ActivateResult);
+  rpc Status(StatusRequest) returns (StatusResult);
+  rpc Rollback(RollbackRequest) returns (RollbackResult);
+  rpc Unload(UnloadRequest) returns (UnloadResult);
+}

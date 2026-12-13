@@ -1,0 +1,175 @@
+{{- if .Values.operator.enabled }}
+{{- $o := .Values.operator }}
+{{- $runtime := $o.runtime }}
+{{- if $runtime.enabled }}
+{{- $podToken := required "operator.runtime.podTokenSecret is required" $runtime.podTokenSecret }}
+{{- $nodeToken := required "operator.runtime.nodeTokenSecret is required" $runtime.nodeTokenSecret }}
+{{- if eq $podToken $nodeToken }}
+{{- fail "operator runtime readers require separate token Secrets" }}
+{{- end }}
+{{- end }}
+{{- $name := printf "%s-operator" .Release.Name }}
+{{- $labels := include "central.labels" (dict "Release" .Release "component" "operator") }}
+{{- $channel := required "operator.channelStateClaim is required" $o.channelStateClaim }}
+{{- $writer := required "operator.writerStateClaim is required" $o.writerStateClaim }}
+{{- if or (eq $channel $writer) (eq $o.layoutClaim $channel) (eq $o.layoutClaim $writer) }}
+{{- fail "operator volumes must use distinct claims" }}
+{{- end }}
+{{- if and .Values.collector.enabled (has .Values.collector.eventStoreClaim (list $channel $writer $o.layoutClaim)) }}
+{{- fail "collector and operator volumes must use distinct claims" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- $labels | nindent 8 }}
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "central.podSecurity" . | nindent 8 }}
+      containers:
+        - name: operator
+          image: {{ include "central.image" $o.image }}
+          args:
+            - reconcile-bindings
+            - {{ printf "--kube-api=%s" (required "operator.kubeAPI is required" $o.kubeAPI) | quote }}
+            - --kube-ca=/kube/ca.crt
+            - --kube-token=/kube/token
+            - {{ printf "--namespace=%s" (required "operator.policyNamespace is required" $o.policyNamespace) | quote }}
+            - {{ printf "--name=%s" (required "operator.deploymentName is required" $o.deploymentName) | quote }}
+            - --enrollment=/trust/enrollment.json
+            - --write-authorities=/trust/write-authorities.json
+            - --write-state-dir=/writer
+            - {{ printf "--catalog=%s" (required "operator.catalog is required" $o.catalog) | quote }}
+            - --catalog-ca=/trust/catalog-ca.crt
+            - {{ printf "--scenario-id=%s" (required "operator.scenarioID is required" $o.scenarioID) | quote }}
+            - {{ printf "--repository=%s" (required "operator.repository is required" $o.repository) | quote }}
+            - --policy=/trust/trust-policy.json
+            - --channel-policy=/trust/channel-policy.json
+            - {{ printf "--channel-tenant=%s" (required "operator.tenant is required" $o.tenant) | quote }}
+            - --channel-state=/channel
+            {{- if $o.layoutClaim }}
+            - --layout=/release-layout
+            {{- end }}
+            {{- if $runtime.enabled }}
+            - --listen=:9443
+            - --runtime-enrollment=/runtime/enrollment.json
+            - --runtime-ca=/runtime/client-ca.crt
+            - --runtime-cert=/runtime/tls.crt
+            - --runtime-key=/runtime/tls.key
+            - --pod-list-token=/readers/pods/token
+            - --node-list-token=/readers/nodes/token
+          ports:
+            - name: runtime
+              containerPort: 9443
+            {{- end }}
+          env:
+            - name: SSL_CERT_FILE
+              value: /trust/registry-ca.crt
+            - name: VETOMESH_BINDING_AUTHORITY_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "operator.databaseSecret is required" $o.databaseSecret | quote }}
+                  key: dsn
+          securityContext: {{- include "central.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: kube
+              mountPath: /kube
+              readOnly: true
+            {{- range $file := list "enrollment.json" "write-authorities.json" "catalog-ca.crt" "registry-ca.crt" "trust-policy.json" "channel-policy.json" }}
+            - name: trust
+              mountPath: /trust/{{ $file }}
+              subPath: {{ $file }}
+              readOnly: true
+            {{- end }}
+            - name: database
+              mountPath: /database
+              readOnly: true
+            - name: channel
+              mountPath: /channel
+            - name: writer
+              mountPath: /writer
+            {{- if $o.layoutClaim }}
+            - name: layout
+              mountPath: /release-layout
+              readOnly: true
+            {{- end }}
+            {{- if $runtime.enabled }}
+            {{- range $file := list "enrollment.json" "client-ca.crt" "tls.crt" "tls.key" }}
+            - name: runtime
+              mountPath: /runtime/{{ $file }}
+              subPath: {{ $file }}
+              readOnly: true
+            {{- end }}
+            - name: pod-list-token
+              mountPath: /readers/pods
+              readOnly: true
+            - name: node-list-token
+              mountPath: /readers/nodes
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: kube
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+                  {{- if and $runtime.enabled $runtime.apiAudience }}
+                  audience: {{ $runtime.apiAudience | quote }}
+                  {{- end }}
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+        - name: trust
+          secret:
+            secretName: {{ required "operator.trustSecret is required" $o.trustSecret | quote }}
+            defaultMode: 0444
+        - name: database
+          secret:
+            secretName: {{ $o.databaseSecret | quote }}
+            defaultMode: 0444
+            items:
+              - key: ca.crt
+                path: ca.crt
+        - name: channel
+          persistentVolumeClaim:
+            claimName: {{ $channel | quote }}
+        - name: writer
+          persistentVolumeClaim:
+            claimName: {{ $writer | quote }}
+        {{- if $o.layoutClaim }}
+        - name: layout
+          persistentVolumeClaim:
+            claimName: {{ $o.layoutClaim | quote }}
+            readOnly: true
+        {{- end }}
+        {{- if $runtime.enabled }}
+        - name: runtime
+          secret:
+            secretName: {{ required "operator.runtime.identitySecret is required" $runtime.identitySecret | quote }}
+            defaultMode: 0444
+        {{- range $file := list (dict "name" "pod-list-token" "secret" $runtime.podTokenSecret) (dict "name" "node-list-token" "secret" $runtime.nodeTokenSecret) }}
+        - name: {{ $file.name }}
+          secret:
+            secretName: {{ $file.secret | quote }}
+            defaultMode: 0444
+            items:
+              - key: token
+                path: token
+        {{- end }}
+        {{- end }}
+{{- end }}

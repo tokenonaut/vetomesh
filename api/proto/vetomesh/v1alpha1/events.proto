@@ -1,0 +1,192 @@
+syntax = "proto3";
+package vetomesh.v1alpha1;
+option go_package = "github.com/tokenonaut/vetomesh/api/gen/vetomesh/v1alpha1;vetomeshv1alpha1";
+
+import "vetomesh/v1alpha1/options.proto";
+import "vetomesh/v1alpha1/scenario.proto";
+import "vetomesh/v1alpha1/lifecycle.proto";
+
+message ObservedFact {
+  enum Value {
+    UNSPECIFIED = 0;
+    MATCHED = 1;
+    DENY_RETURNED = 2;
+    OPERATION_DENIED = 3;
+  }
+}
+
+message DeliveryFact {
+  enum Value {
+    UNSPECIFIED = 0;
+    RECEIVED_DURABLY = 1;
+  }
+}
+
+message DurabilityBoundary {
+  enum Value {
+    UNSPECIFIED = 0;
+    NONE = 1;
+    LOCAL_WAL_FSYNC = 2;
+    REPLICATED_QUORUM_COMMIT = 3;
+    FINAL_DESTINATION_COMMIT = 4;
+  }
+}
+
+message FailureDomain {
+  enum Value {
+    UNSPECIFIED = 0;
+    EXPORTER_PROCESS_RESTART = 1;
+    NODE_RESTART = 2;
+    ONE_REPLICA_FAILURE = 3;
+    NODE_LOSS = 4;
+  }
+}
+
+message ReceiptStage {
+  enum Value {
+    UNSPECIFIED = 0;
+    NONE = 1;
+    PERSISTED_LOCAL = 2;
+    COMMITTED_REPLICATED = 3;
+  }
+}
+
+message CorrelationQuality {
+  enum Value {
+    UNSPECIFIED = 0;
+    EXACT = 1;
+    PARTIAL = 2;
+    UNKNOWN = 3;
+  }
+}
+
+message GapReason {
+  enum Value {
+    UNSPECIFIED = 0;
+    SOURCE_LOSS = 1;
+    BUFFER_OVERFLOW = 2;
+    RESTART = 3;
+    RETENTION_EXPIRED = 4;
+  }
+}
+
+message ContentReference {
+  optional string digest = 1 [(format) = "digest"];
+  optional string media_type = 2;
+  optional uint64 size_bytes = 3;
+  optional string store_object_id = 4 [(format) = "identifier"];
+}
+
+message Cursor {
+  optional string producer_id = 1 [(format) = "identifier"];
+  optional string producer_instance_id = 2 [(format) = "uuid"];
+  optional uint64 epoch = 3;
+  optional uint64 sequence = 4;
+  optional string opaque_token = 5 [(nullable) = true, (format) = "token"];
+}
+
+message RecordReference {
+  optional string record_id = 1 [(format) = "uuid"];
+  optional string schema_id = 2 [(format) = "identifier"];
+  optional string schema_version = 3 [(format) = "abi"];
+  optional ContentReference content = 4;
+}
+
+message DetectionRecord {
+  optional string event_id = 1 [(format) = "uuid"];
+  optional string occurred_at = 2 [(format) = "timestamp"];
+  optional string observed_at = 3 [(format) = "timestamp"];
+  optional NodeIdentity node = 4;
+  optional ProcessIdentity subject = 5 [(nullable) = true];
+  optional string rule_id = 6 [(format) = "identifier"];
+  optional string rule_digest = 7 [(format) = "digest"];
+  optional ObservedFact.Value observed_fact = 8;
+  optional uint64 policy_generation = 9 [(nullable) = true];
+  optional RecordReference raw_record = 10;
+  repeated ContentReference evidence = 11;
+}
+
+message EventGap {
+  optional Cursor after = 1 [(nullable) = true];
+  optional Cursor before = 2 [(nullable) = true];
+  optional GapReason.Value reason = 3;
+  optional uint64 lost_count = 4 [(nullable) = true];
+}
+
+message LossCounters {
+  optional uint64 source_loss_total = 1;
+  optional uint64 buffer_drop_total = 2;
+  optional uint64 wal_drop_total = 3;
+}
+
+message NativeWorkload {
+  optional WorkloadIdentity identity = 1;
+  optional string namespace = 2;
+  optional string owner_uid = 3 [(format) = "uuid", (nullable) = true];
+}
+
+message NativeProcess {
+  optional ProcessIdentity identity = 1;
+  optional uint32 namespace_pid = 2;
+  optional string parent_entity_id = 3 [(nullable) = true, (format) = "uuid"];
+}
+
+message NativeTime {
+  optional uint64 kernel_monotonic_ns = 1;
+  optional string observed_at = 2 [(format) = "timestamp"];
+  optional string ingested_at = 3 [(nullable) = true, (format) = "timestamp"];
+  optional uint64 clock_uncertainty_ns = 4;
+}
+
+message NativePolicy {
+  optional string scenario_id = 1 [(format) = "identifier"];
+  optional string variant_digest = 2 [(format) = "digest"];
+  optional uint64 generation = 3;
+  optional string adapter_version = 4;
+  optional PlanMode.Value effective_mode = 5;
+}
+
+message NativeEvidence {
+  optional string matched_predicate = 1;
+  optional string hook = 2;
+  optional HookPhase.Value phase = 3;
+  optional string own_verdict = 4;
+  optional ObservedFact.Value observed_fact = 5;
+  optional CorrelationQuality.Value correlation_quality = 6;
+  repeated ContentReference evidence = 7;
+}
+
+message NativeDelivery {
+  optional uint64 wal_position = 1 [(nullable) = true];
+  optional ReceiptStage.Value receipt_stage = 2;
+  optional uint32 retry_count = 3;
+  repeated EventGap gaps = 4;
+  optional LossCounters loss_counters = 5;
+}
+
+message NativeEnvelope {
+  optional string schema_version = 1 [(format) = "abi"];
+  optional string tenant_id = 2 [(format) = "identifier"];
+  optional NodeIdentity node = 3;
+  optional string agent_instance_id = 4 [(format) = "uuid"];
+  optional uint64 sequence = 5;
+  optional string event_id = 6 [(format) = "uuid"];
+  optional NativeWorkload workload = 7 [(nullable) = true];
+  optional NativeProcess process = 8 [(nullable) = true];
+  optional NativeTime time = 9;
+  optional NativePolicy policy = 10;
+  optional NativeEvidence evidence = 11;
+  optional NativeDelivery delivery = 12;
+}
+
+message DurableReceipt {
+  optional string event_id = 1 [(format) = "uuid"];
+  optional DeliveryFact.Value fact = 2;
+  optional DurabilityBoundary.Value boundary = 3;
+  optional string boundary_id = 4 [(format) = "identifier"];
+  optional string committed_at = 5 [(format) = "timestamp"];
+  optional string retention_until = 6 [(nullable) = true, (format) = "timestamp"];
+  optional string ack_id = 7;
+  repeated FailureDomain.Value survives_failures = 8;
+  repeated ContentReference evidence = 9;
+}

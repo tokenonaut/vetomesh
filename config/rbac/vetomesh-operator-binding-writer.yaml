@@ -1,0 +1,42 @@
+# Use a separate service account in a tenant's dedicated policy namespace.
+# Review and explicitly bind only the scoped roles needed by that account.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-binding-writer
+  namespace: policies
+rules:
+  - apiGroups: ["vetomesh.security.example"]
+    resources: ["mitigationdeployments"]
+    resourceNames: ["audit"]
+    verbs: ["get"]
+  - apiGroups: ["vetomesh.security.example"]
+    resources: ["mitigationbindings"]
+    verbs: ["list", "create"]
+  - apiGroups: ["vetomesh.security.example"]
+    resources: ["mitigationbindings"]
+    # Replace with the deterministic binding name for the enrolled identity.
+    resourceNames: ["vm-enrolled-binding"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-binding-approval-reader
+  namespace: vetomesh-approvals
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["audit-target-approval"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-recovery-fence-reader
+  namespace: vetomesh-recovery
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["audit-current-fence"]
+    verbs: ["get"]

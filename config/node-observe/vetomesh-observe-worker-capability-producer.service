@@ -1,0 +1,35 @@
+[Unit]
+Description=VetoMesh enrolled worker capability measurement
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+TemporaryFileSystem=/run:ro,nosuid,nodev,noexec,mode=0755
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+User=vm-cap-probe
+Group=vm-cap-probe
+CapabilityBoundingSet=
+BindReadOnlyPaths=-/etc/resolv.conf
+BindReadOnlyPaths=/etc/vetomesh-roles/worker-capability:/etc/vetomesh
+BindReadOnlyPaths=/run/vetomesh-cri-read/capability
+BindReadOnlyPaths=-/run/vetomesh/sensor-identity
+BindPaths=/run/vetomesh/capability-producer
+ReadWritePaths=+/run/vetomesh/capability-producer
+ExecStart=/usr/bin/vetomesh node-runtime capability-source-serve

@@ -1,0 +1,286 @@
+# VetoMesh v0.1.0 — schema fixture only.
+# DISABLED / DESIGN_ONLY / UNTESTED. No CVE or operational protection is claimed.
+# example domains identify a proposed API, not an installed service.
+# The 60-second lease below is an inert fixture value. SPEC.md proposes 30 minutes
+# with renewal every 5 minutes. This example does not activate or renew a lease.
+# Timing and budget values are illustrative design values, not measurements.
+apiVersion: vetomesh.security.example/v1alpha1
+kind: ScenarioBundle
+metadata:
+  name: design-only-file-observation
+  revision: 1
+  description: DISABLED DESIGN-ONLY example. It does not claim to mitigate any CVE or prove any runtime
+    guarantee.
+  publisherId: vetomesh.specification.example
+spec:
+  specVersion: 0.1.0
+  pluginAbiVersion: v1alpha1
+  designOnly: true
+  enabled: false
+  mode: DISABLED
+  adaptationScope: NODE_RUNTIME
+  requiresRestart: false
+  evidenceMaturity: DESIGN_ONLY
+  localValidation: UNTESTED
+  applicability:
+    status: UNKNOWN
+    cveIds: []
+    productIdentifiers: []
+    preconditions: []
+    exclusions: []
+    assessment: No workload or CVE was evaluated. This fixture describes schema shape only.
+    evidenceIds:
+    - tetragon-enforcement-doc
+    unknownPolicy: REJECT_ENFORCEMENT
+    advisoryIds: []
+    knownContradictions: []
+    existingDangerousObjects: []
+    productMatchers: []
+  sourceEvidence:
+  - id: tetragon-enforcement-doc
+    uri: https://tetragon.io/docs/concepts/enforcement/
+    recordedAt: '2026-12-03T20:35:11Z'
+    kind: PRIMARY_DOCUMENTATION
+    claim: 'Background mechanism only: signals and overriding operations have different prevention guarantees.
+      This is not applicability evidence for this fixture.'
+    contentDigest: null
+    securityAuthority: EVIDENCE_ONLY
+  logicalIR:
+    version: v1alpha1
+    effect: OBSERVE
+    operation: file.open
+    targetBinding: EXPLICIT_INSTANCE_BINDING
+    predicateCombination: ALL
+    predicates: []
+    description: Design-only intention to observe file-open events after an explicit future binding. No
+      target is selected and no rule is installed.
+    boundary:
+      phase: NOT_APPLICABLE
+      protectedEffect: No protected effect is claimed by this disabled observation fixture.
+      mechanism: No native payload exists. Observation must never be reported as preventing file access.
+      preBoundarySideEffects: []
+      evidenceIds:
+      - tetragon-enforcement-doc
+  coverage:
+    claim: OBSERVATION_ONLY
+    routes:
+    - id: new-file-open
+      routeClass: NEW_OPERATION
+      assessment:
+        status: UNKNOWN
+        description: The new file-open route is listed for future design review and remains untested.
+        mechanism: No payload is attached and no prevention mechanism is validated.
+        hookIds:
+        - audit-design-event
+        evidenceIds:
+        - tetragon-enforcement-doc
+    existingFileDescriptors:
+      status: UNKNOWN
+      description: Already-open file descriptors are explicitly untested and no coverage is claimed.
+      mechanism: No payload is attached and no prevention mechanism is validated.
+      hookIds:
+      - audit-design-event
+      evidenceIds:
+      - tetragon-enforcement-doc
+    excludedRouteIds: []
+    limitations:
+    - No attached programs, resolved targets, checked hooks or measured coverage exist.
+  artifacts: []
+  variants:
+  - id: tetragon-design
+    backendId: tetragon
+    adapterId: vetomesh.adapter.tetragon
+    nativePayloadArtifactId: null
+    requiredCapabilities: []
+    hooks:
+    - id: audit-design-event
+      kind: AUDIT_EVENT
+      attachType: BACKEND_NATIVE
+      name: file.open
+      prototype: Design-only backend event placeholder, not a loaded kernel hook.
+      hookReturnType: VOID
+      phase: UNKNOWN
+      canDeny: false
+      returnSemantics:
+        convention: VOID_AUDIT
+        successValue: NOT_APPLICABLE
+        denialValue: NONE
+        preservesPriorDeny: true
+        usesSetRetval: false
+        composition: Observation only. The placeholder cannot grant access, alter an existing denial or
+          modify a return value.
+      evidenceIds:
+      - tetragon-enforcement-doc
+    privileges:
+      trustTier: T1_UNPRIVILEGED
+      executionModel: OUT_OF_PROCESS_GRPC
+      permissionProfileRef: disabled-design-only
+      linuxCapabilities: []
+      brokerOperations: []
+      hostAccess: NONE
+      networkAccess: BROKER_ONLY
+      arbitraryShell: false
+      arbitraryHostPaths: false
+      kubernetesOperations: []
+    budgets:
+      maxPrograms: 0
+      maxLinks: 0
+      maxMaps: 0
+      maxMapBytes: 0
+      maxPinnedBytes: 0
+      maxEventsPerSecond: 0
+      maxEventBytes: 2048
+      maxQueueBytes: 0
+      maxPluginMemoryBytes: 0
+      maxPluginCpuMilli: 0
+      maxDecisionLatencyMicros: 0
+      onExceeded: REJECT_OR_STOP_NEW_ACTIVATIONS_WITH_STATUS
+    sideEffects:
+    - No execution or mutation is enabled.
+    residualRisk:
+    - All runtime risk remains. This fixture provides no protection.
+  compatibility:
+  - id: unresolved-design-target
+    variantId: tetragon-design
+    adaptationScope: NODE_RUNTIME
+    localValidation: UNTESTED
+    tuple:
+      architecture:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      kernelRelease:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      kernelBuildId:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      kernelConfigDigest:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      btfDigest:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      activeLsmChain:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      cgroupVersion:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      containerRuntimeName:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      containerRuntimeVersion:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      kubernetesVersion:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      backendName:
+        state: KNOWN
+        value: tetragon
+      backendVersion:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      adapterVersion:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      workloadImageDigest:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      applicationBuildId:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      provider:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      providerMode:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      nodeOsImage:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      cniName:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      cniVersion:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      cniDataplaneMode:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      backendBuildDigest:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      adapterDigest:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      startupGate:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+      persistentPolicyCapabilities:
+        state: UNKNOWN
+        reason: 'Design-only fixture: no node, workload or backend was probed.'
+    testedAt: null
+    testSuiteDigest: null
+    testReportArtifactIds: []
+    limitations:
+    - No compatibility tests were executed. UNKNOWN is never compatible.
+  evidenceMatrix:
+  - id: observation-shape-only
+    claim: The example demonstrates the manifest structure and makes no prevention claim.
+    cveIds: []
+    exploitPrecondition: No exploit precondition is asserted because no CVE is selected.
+    interceptedAction: No action is intercepted because the example is disabled.
+    boundaryEvidenceIds:
+    - tetragon-enforcement-doc
+    routeIds:
+    - new-file-open
+    positiveTest: 'Planned only: verify a known benign file-open event in an isolated test workload.'
+    negativeTest: 'Planned only: verify the rule does not select an unbound workload.'
+    bypassTests:
+    - 'Planned only: compare already-open descriptors, mmap, io_uring and other applicable routes.'
+    sideEffectTests:
+    - 'Planned only: measure event loss and workload latency under the declared budget.'
+    localValidation: UNTESTED
+  rollback:
+    supported: false
+    strategy: NOT_APPLICABLE
+    atomicityScope: NONE
+    requiresRestart: false
+    procedure: Nothing is activated by this example. There are no owned kernel objects to unload.
+    irreversibleEffects: []
+    coverageGap: NOT_APPLICABLE
+    maximumCompletionMs: 1000
+    globalAtomicity: false
+    newGenerationOnRollback: true
+    baselineRequirement: null
+  validityForNewActivation:
+    notBefore: '2026-12-03T00:00:00Z'
+    notAfter: '2026-12-04T00:00:00Z'
+  activeLease:
+    durationMs: 60000
+    renewalGraceMs: 0
+    clock: NODE_LOCAL_MONOTONIC
+    renewalAuthority: NEW_AUTHORIZED_INTENT
+    onExpiry: KEEP_LAST_VERIFIED_WITH_EXPIRED_STATUS
+  offlineAction:
+    onCollectorLoss: CONTINUE_LOCAL_WITH_BOUNDED_BUFFER
+    onControllerLoss: KEEP_LAST_VERIFIED_UNTIL_LEASE
+    onHookAbsent: REPORT_UNSUPPORTED
+    onHandleLost: REPORT_COVERAGE_MISMATCH
+  failurePolicy:
+    silentFallback: FORBIDDEN
+    unknownSecurityFields: REJECT
+    unknownAdaptationScope: REJECT
+    unknownCapability: REJECT_ACTIVATION
+    missingHook: UNSUPPORTED_WITHOUT_FAIL_CLOSED_CLAIM
+    coverageMismatch: REJECT_NEW_ACTIVATION_AND_REPORT
+    retainCurrentOnlyIfHandlesVerified: true
+  attestationRequirements:
+    placement: EXTERNAL_OCI_REFERRER_OR_OUT_OF_BAND
+    subject: FINAL_OCI_WRAPPER_DIGEST
+    predicateType: https://vetomesh.security.example/attestations/validation/v1alpha1
+    validatorSignerPolicyRef: required-local-validator-policy
+    publisherSignerPolicyRef: required-local-publisher-policy
+    requiredForEnforcement: true
+    verificationAuthority: LOCAL_ROOT_POLICY

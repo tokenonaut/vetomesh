@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "shared_instructions": "docs/agents/WORKFLOW.md",
+  "roles": [
+    {
+      "name": "vetomesh-coordinator",
+      "display_name": "Development Coordinator",
+      "description": "Coordinate an explicitly assigned VetoMesh task set, assign owners, collect independent evidence, and integrate authorized changes.",
+      "kind": "coordinator",
+      "role_file": ".agents/roles/vetomesh-coordinator.md",
+      "skills": ["implement-spec", "ask-matt"],
+      "optional_skills": ["to-tickets", "triage", "handoff", "wayfinder", "retro", "agentic-engineering", "continuous-agent-loop", "loop-design-check", "parallel-execution-optimizer", "dispatching-parallel-agents", "using-git-worktrees", "verification-before-completion"]
+    },
+    {
+      "name": "vetomesh-architect",
+      "display_name": "Contract Architect",
+      "description": "Define scoped VetoMesh interfaces, invariants, error semantics, and compatibility decisions before implementation.",
+      "kind": "writer",
+      "role_file": ".agents/roles/vetomesh-architect.md",
+      "skills": ["domain-modeling", "codebase-design"],
+      "optional_skills": ["research", "to-spec", "writing-for-agents", "iterative-retrieval", "architecture-decision-records", "receiving-code-review"]
+    },
+    {
+      "name": "vetomesh-go-engineer",
+      "display_name": "Go Engineer",
+      "description": "Implement assigned Go control-plane, agent, plugin SDK, storage, and telemetry behavior with observable tests.",
+      "kind": "writer",
+      "role_file": ".agents/roles/vetomesh-go-engineer.md",
+      "skills": ["implement", "tdd", "ponytail"],
+      "optional_skills": ["diagnosing-bugs", "codebase-design", "mcp-builder", "frontend-design", "iterative-retrieval", "golang-patterns", "golang-testing", "receiving-code-review"]
+    },
+    {
+      "name": "vetomesh-runtime-engineer",
+      "display_name": "Runtime and Tetragon Engineer",
+      "description": "Implement scoped Go adapters for the upstream Tetragon backend while preserving hook semantics and explicit mitigation guarantees.",
+      "kind": "writer",
+      "role_file": ".agents/roles/vetomesh-runtime-engineer.md",
+      "skills": ["implement", "tdd", "ponytail"],
+      "optional_skills": ["research", "diagnosing-bugs", "iterative-retrieval", "golang-patterns", "golang-testing", "receiving-code-review"]
+    },
+    {
+      "name": "vetomesh-platform-engineer",
+      "display_name": "Platform Engineer",
+      "description": "Maintain reproducible VetoMesh toolchains, CI, packaging, declared lab environments, and operational runbooks within the assigned scope.",
+      "kind": "writer",
+      "role_file": ".agents/roles/vetomesh-platform-engineer.md",
+      "skills": ["implement", "ponytail"],
+      "optional_skills": ["tdd", "diagnosing-bugs", "research", "wizard", "iterative-retrieval", "receiving-code-review", "verification-before-completion"]
+    },
+    {
+      "name": "vetomesh-qa-engineer",
+      "display_name": "QA Engineer",
+      "description": "Independently verify assigned acceptance criteria, add scoped test fixtures, and report revision-specific evidence and blocked checks.",
+      "kind": "writer",
+      "role_file": ".agents/roles/vetomesh-qa-engineer.md",
+      "skills": ["tdd", "diagnosing-bugs"],
+      "optional_skills": ["webapp-testing", "golang-testing", "verification-before-completion"]
+    },
+    {
+      "name": "vetomesh-code-reviewer",
+      "display_name": "Code Reviewer",
+      "description": "Read-only review of a fixed VetoMesh change against its specification and project standards; return concrete findings without editing.",
+      "kind": "reviewer",
+      "role_file": ".agents/roles/vetomesh-code-reviewer.md",
+      "skills": ["code-review", "ponytail-review"],
+      "optional_skills": ["ponytail-debt", "golang-patterns", "golang-testing", "loop-design-check"]
+    },
+    {
+      "name": "vetomesh-security-reviewer",
+      "display_name": "Security Reviewer",
+      "description": "Read-only review of VetoMesh trust boundaries, enforcement claims, privileged operations, recovery, identity, and telemetry semantics.",
+      "kind": "reviewer",
+      "role_file": ".agents/roles/vetomesh-security-reviewer.md",
+      "skills": ["ponytail-review"],
+      "optional_skills": ["ponytail-audit", "loop-design-check"]
+    }
+  ]
+}

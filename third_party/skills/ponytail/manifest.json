@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/DietrichGebert/ponytail",
+  "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+  "revision_date": "2026-11-22T02:31:58Z",
+  "retrieved_date": "2026-12-04",
+  "license": "MIT",
+  "license_paths": [
+    "third_party/skills/ponytail/LICENSE"
+  ],
+  "selected_skills": [
+    {
+      "name": "ponytail",
+      "upstream_path": "skills/ponytail",
+      "local_path": ".agents/skills/ponytail"
+    },
+    {
+      "name": "ponytail-review",
+      "upstream_path": "skills/ponytail-review",
+      "local_path": ".agents/skills/ponytail-review"
+    },
+    {
+      "name": "ponytail-audit",
+      "upstream_path": "skills/ponytail-audit",
+      "local_path": ".agents/skills/ponytail-audit"
+    },
+    {
+      "name": "ponytail-debt",
+      "upstream_path": "skills/ponytail-debt",
+      "local_path": ".agents/skills/ponytail-debt"
+    }
+  ],
+  "files": [
+    {
+      "local_path": ".agents/skills/ponytail-audit/SKILL.md",
+      "upstream_path": "skills/ponytail-audit/SKILL.md",
+      "git_blob_sha1": "ff9a95480700600fe2664d2d0906a4d750b2da0b",
+      "sha256": "2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28",
+      "size": 5417,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/ponytail-debt/SKILL.md",
+      "upstream_path": "skills/ponytail-debt/SKILL.md",
+      "git_blob_sha1": "3124f520a65d2a4fa75a2f5db6225c38ebdb8620",
+      "sha256": "b5ec2762f6ba8c4af9ea7173aa6c9f91b88655a25e43f9de0264f6ce8722b25f",
+      "size": 1769,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/ponytail-review/SKILL.md",
+      "upstream_path": "skills/ponytail-review/SKILL.md",
+      "git_blob_sha1": "a50e3ac6ded6fccc9edae34ce37877bbce11e3fa",
+      "sha256": "33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e",
+      "size": 5143,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/ponytail/SKILL.md",
+      "upstream_path": "skills/ponytail/SKILL.md",
+      "git_blob_sha1": "d64edd32265ba21cbf5270158f04e97d96925f27",
+      "sha256": "9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509",
+      "size": 3496,
+      "mode": "100644"
+    },
+    {
+      "local_path": "third_party/skills/ponytail/LICENSE",
+      "upstream_path": "LICENSE",
+      "git_blob_sha1": "715d483338cea4365f0d91a27799cf61226d6bcf",
+      "sha256": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
+      "size": 1071,
+      "mode": "100644"
+    },
+    {
+      "local_path": "third_party/skills/ponytail/README.md",
+      "upstream_path": "README.md",
+      "git_blob_sha1": "a7cedde0f1e3898cd498046fb2695b0989a65f52",
+      "sha256": "12557e69530425f97d22ffe2929560a37d8c390e66d9f4d20a392890f60527bb",
+      "size": 15073,
+      "mode": "100644"
+    }
+  ]
+}

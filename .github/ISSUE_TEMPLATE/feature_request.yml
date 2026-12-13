@@ -1,0 +1,27 @@
+name: Feature request
+description: Propose a change to a workflow, interface, or guide.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [planned work](https://github.com/tokenonaut/vetomesh/blob/main/docs/spec/IMPLEMENTATION_PLAN.md) and link related issues.
+        Use synthetic examples only. For a suspected vulnerability, follow the [security policy](https://github.com/tokenonaut/vetomesh/security/policy).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe who is affected, the current workflow, and where it falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should change?
+      description: Give an example of the desired behavior and how you would verify it.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Alternatives and constraints
+      description: Mention any workarounds, compatibility needs, or scope limits.

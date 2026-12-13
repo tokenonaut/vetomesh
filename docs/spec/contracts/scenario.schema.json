@@ -1,0 +1,2985 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vetomesh.security.example/spec/0.1.0/contracts/scenario.schema.json",
+  "title": "VetoMesh ScenarioBundle v1alpha1",
+  "description": "VetoMesh v0.1.0 design specification. Structural validation is not authorization, compatibility evidence or proof of security. Reject duplicate keys before validation. External validation attestations MUST NOT be embedded by digest in this manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "vetomesh.security.example/v1alpha1"
+    },
+    "kind": {
+      "const": "ScenarioBundle"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "description": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "name",
+        "revision",
+        "description",
+        "publisherId"
+      ]
+    },
+    "spec": {
+      "$ref": "#/$defs/Spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+    },
+    "Sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "HttpsUri": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 2048,
+      "format": "uri",
+      "pattern": "^(?!.*%(?:00|0[aAdD]))https://(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:[/?#][A-Za-z0-9._~!$&'()*+,;=:@/?#%\\-]*)?$",
+      "description": "HTTPS evidence URI with a DNS host, no userinfo, no explicit port, no IP literal and no encoded NUL/CR/LF. It is not a network permission."
+    },
+    "Effect": {
+      "enum": [
+        "OBSERVE",
+        "DENY_OPERATION",
+        "DENY_PREREQUISITE",
+        "CONTAIN",
+        "REPLACE_CODE"
+      ]
+    },
+    "AdaptationScope": {
+      "enum": [
+        "NODE_RUNTIME",
+        "WORKLOAD_RECREATE",
+        "APPLICATION_CONFIG",
+        "APPLICATION_RUNTIME",
+        "HOST_KERNEL"
+      ]
+    },
+    "EvidenceMaturity": {
+      "enum": [
+        "DOCUMENTED_MECHANISM",
+        "PUBLIC_POC",
+        "VENDOR_DEMO",
+        "DESIGN_ONLY",
+        "UNKNOWN"
+      ]
+    },
+    "LocalValidation": {
+      "enum": [
+        "UNTESTED",
+        "PASSED",
+        "FAILED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "StringFact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "KNOWN"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "NOT_APPLICABLE"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 12,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "DigestFact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "KNOWN"
+            },
+            "value": {
+              "$ref": "#/$defs/Sha256Digest"
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "NOT_APPLICABLE"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 12,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "StringListFact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "KNOWN"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "NOT_APPLICABLE"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 12,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "CompatibilityTuple": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "architecture": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "kernelRelease": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "kernelBuildId": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "kernelConfigDigest": {
+          "$ref": "#/$defs/DigestFact"
+        },
+        "btfDigest": {
+          "$ref": "#/$defs/DigestFact"
+        },
+        "activeLsmChain": {
+          "$ref": "#/$defs/StringListFact"
+        },
+        "cgroupVersion": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "containerRuntimeName": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "containerRuntimeVersion": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "kubernetesVersion": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "backendName": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "backendVersion": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "adapterVersion": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "workloadImageDigest": {
+          "$ref": "#/$defs/DigestFact"
+        },
+        "applicationBuildId": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "provider": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "providerMode": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "nodeOsImage": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "cniName": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "cniVersion": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "cniDataplaneMode": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "backendBuildDigest": {
+          "$ref": "#/$defs/DigestFact"
+        },
+        "adapterDigest": {
+          "$ref": "#/$defs/DigestFact"
+        },
+        "startupGate": {
+          "$ref": "#/$defs/StringFact"
+        },
+        "persistentPolicyCapabilities": {
+          "$ref": "#/$defs/StringListFact"
+        }
+      },
+      "required": [
+        "architecture",
+        "kernelRelease",
+        "kernelBuildId",
+        "kernelConfigDigest",
+        "btfDigest",
+        "activeLsmChain",
+        "cgroupVersion",
+        "containerRuntimeName",
+        "containerRuntimeVersion",
+        "kubernetesVersion",
+        "backendName",
+        "backendVersion",
+        "adapterVersion",
+        "workloadImageDigest",
+        "applicationBuildId",
+        "provider",
+        "providerMode",
+        "nodeOsImage",
+        "cniName",
+        "cniVersion",
+        "cniDataplaneMode",
+        "backendBuildDigest",
+        "adapterDigest",
+        "startupGate",
+        "persistentPolicyCapabilities"
+      ]
+    },
+    "CompatibilityRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "variantId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "adaptationScope": {
+          "$ref": "#/$defs/AdaptationScope"
+        },
+        "localValidation": {
+          "$ref": "#/$defs/LocalValidation"
+        },
+        "tuple": {
+          "$ref": "#/$defs/CompatibilityTuple"
+        },
+        "testedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "testSuiteDigest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sha256Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "testReportArtifactIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "id",
+        "variantId",
+        "adaptationScope",
+        "localValidation",
+        "tuple",
+        "testedAt",
+        "testSuiteDigest",
+        "testReportArtifactIds",
+        "limitations"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "localValidation": {
+                "enum": [
+                  "PASSED",
+                  "FAILED"
+                ]
+              }
+            },
+            "required": [
+              "localValidation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "testedAt": {
+                "$ref": "#/$defs/UtcTimestamp"
+              },
+              "testSuiteDigest": {
+                "$ref": "#/$defs/Sha256Digest"
+              },
+              "testReportArtifactIds": {
+                "minItems": 1
+              },
+              "tuple": {
+                "properties": {
+                  "architecture": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "kernelRelease": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "kernelBuildId": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "kernelConfigDigest": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "btfDigest": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "activeLsmChain": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "cgroupVersion": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "containerRuntimeName": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "containerRuntimeVersion": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "kubernetesVersion": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "backendName": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    }
+                  },
+                  "backendVersion": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    }
+                  },
+                  "adapterVersion": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    }
+                  },
+                  "workloadImageDigest": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "applicationBuildId": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "provider": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "providerMode": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "nodeOsImage": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "cniName": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "cniVersion": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "cniDataplaneMode": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "backendBuildDigest": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    }
+                  },
+                  "adapterDigest": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    }
+                  },
+                  "startupGate": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  },
+                  "persistentPolicyCapabilities": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "KNOWN",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "localValidation": {
+                "const": "UNTESTED"
+              }
+            },
+            "required": [
+              "localValidation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "testedAt": {
+                "type": "null"
+              },
+              "testSuiteDigest": {
+                "type": "null"
+              },
+              "testReportArtifactIds": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SourceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "uri": {
+          "$ref": "#/$defs/HttpsUri"
+        },
+        "recordedAt": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "kind": {
+          "enum": [
+            "PRIMARY_DOCUMENTATION",
+            "VENDOR_ADVISORY",
+            "PATCH_COMMIT",
+            "TEST_REPORT",
+            "RESEARCH_PAPER",
+            "PUBLIC_POC"
+          ]
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "contentDigest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sha256Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "securityAuthority": {
+          "const": "EVIDENCE_ONLY"
+        }
+      },
+      "required": [
+        "id",
+        "uri",
+        "recordedAt",
+        "kind",
+        "claim",
+        "contentDigest",
+        "securityAuthority"
+      ]
+    },
+    "Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "role": {
+          "enum": [
+            "LOGICAL_IR",
+            "NATIVE_POLICY",
+            "BPF_ELF",
+            "WASM",
+            "SOURCE",
+            "SBOM",
+            "PROVENANCE",
+            "TEST_REPORT",
+            "ROLLBACK_PLAN",
+            "APPLICATION_BYTECODE",
+            "NATIVE_LIBRARY",
+            "LIVEPATCH_MODULE"
+          ]
+        },
+        "mediaType": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+        },
+        "digest": {
+          "$ref": "#/$defs/Sha256Digest"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "mediaType",
+        "digest",
+        "sizeBytes"
+      ]
+    },
+    "Predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "process.executable.digest",
+            "process.uid",
+            "file.resolved.identity",
+            "file.resolved.path",
+            "network.destination.address",
+            "http.route.id",
+            "workload.image.digest"
+          ]
+        },
+        "operator": {
+          "enum": [
+            "EQUALS",
+            "IN_SET"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "field",
+        "operator",
+        "values"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "const": "EQUALS"
+              }
+            },
+            "required": [
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "values": {
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "enum": [
+            "BEFORE_PROTECTED_EFFECT",
+            "AFTER_PROTECTED_EFFECT",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "protectedEffect": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "preBoundarySideEffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "phase",
+        "protectedEffect",
+        "mechanism",
+        "preBoundarySideEffects",
+        "evidenceIds"
+      ]
+    },
+    "LogicalIR": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "v1alpha1"
+        },
+        "effect": {
+          "$ref": "#/$defs/Effect"
+        },
+        "operation": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*){1,5}$"
+        },
+        "targetBinding": {
+          "const": "EXPLICIT_INSTANCE_BINDING"
+        },
+        "predicateCombination": {
+          "const": "ALL"
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Predicate"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "description": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "boundary": {
+          "$ref": "#/$defs/Boundary"
+        }
+      },
+      "required": [
+        "version",
+        "effect",
+        "operation",
+        "targetBinding",
+        "predicateCombination",
+        "predicates",
+        "description",
+        "boundary"
+      ]
+    },
+    "RouteAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "COVERED",
+            "UNCOVERED",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "hookIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "description",
+        "mechanism",
+        "hookIds",
+        "evidenceIds"
+      ]
+    },
+    "Route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "routeClass": {
+          "enum": [
+            "NEW_OPERATION",
+            "EXISTING_FILE_DESCRIPTOR",
+            "MMAP",
+            "IO_URING",
+            "SPLICE",
+            "KERNEL_INTERNAL",
+            "NEW_WORKLOAD_INSTANCE",
+            "APPLICATION_BYPASS",
+            "ALTERNATE_NAMESPACE",
+            "DECLARED_OTHER"
+          ]
+        },
+        "assessment": {
+          "$ref": "#/$defs/RouteAssessment"
+        }
+      },
+      "required": [
+        "id",
+        "routeClass",
+        "assessment"
+      ]
+    },
+    "Coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "enum": [
+            "OBSERVATION_ONLY",
+            "DECLARED_ROUTES_ONLY",
+            "ALL_APPLICABLE_ROUTES"
+          ]
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Route"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "existingFileDescriptors": {
+          "$ref": "#/$defs/RouteAssessment"
+        },
+        "excludedRouteIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "claim",
+        "routes",
+        "existingFileDescriptors",
+        "excludedRouteIds",
+        "limitations"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim": {
+                "const": "ALL_APPLICABLE_ROUTES"
+              }
+            },
+            "required": [
+              "claim"
+            ]
+          },
+          "then": {
+            "properties": {
+              "routes": {
+                "items": {
+                  "properties": {
+                    "assessment": {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "COVERED",
+                            "NOT_APPLICABLE"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "existingFileDescriptors": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "COVERED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "excludedRouteIds": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ReturnSemantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "convention": {
+          "enum": [
+            "MAC_ERRNO",
+            "CGROUP_GRANT",
+            "VOID_AUDIT",
+            "BOOLEAN_HOOK",
+            "BACKEND_NATIVE",
+            "UNKNOWN"
+          ]
+        },
+        "successValue": {
+          "enum": [
+            "0",
+            "1",
+            "BACKEND_DEFINED",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "denialValue": {
+          "enum": [
+            "NEGATIVE_ERRNO",
+            "0",
+            "BACKEND_DEFINED",
+            "NONE",
+            "UNKNOWN"
+          ]
+        },
+        "preservesPriorDeny": {
+          "const": true
+        },
+        "usesSetRetval": {
+          "type": "boolean"
+        },
+        "composition": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "convention",
+        "successValue",
+        "denialValue",
+        "preservesPriorDeny",
+        "usesSetRetval",
+        "composition"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "convention": {
+                "const": "MAC_ERRNO"
+              }
+            },
+            "required": [
+              "convention"
+            ]
+          },
+          "then": {
+            "properties": {
+              "successValue": {
+                "const": "0"
+              },
+              "denialValue": {
+                "const": "NEGATIVE_ERRNO"
+              },
+              "usesSetRetval": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "convention": {
+                "const": "CGROUP_GRANT"
+              }
+            },
+            "required": [
+              "convention"
+            ]
+          },
+          "then": {
+            "properties": {
+              "successValue": {
+                "const": "1"
+              },
+              "denialValue": {
+                "const": "0"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "convention": {
+                "const": "VOID_AUDIT"
+              }
+            },
+            "required": [
+              "convention"
+            ]
+          },
+          "then": {
+            "properties": {
+              "successValue": {
+                "const": "NOT_APPLICABLE"
+              },
+              "denialValue": {
+                "const": "NONE"
+              },
+              "usesSetRetval": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "enum": [
+            "LSM",
+            "KPROBE",
+            "FENTRY",
+            "UPROBE",
+            "TC",
+            "XDP",
+            "APPLICATION_CALLBACK",
+            "WAF_REQUEST",
+            "SECCOMP_FILTER",
+            "LIVEPATCH_TRANSITION",
+            "RUNTIMECLASS_ADMISSION",
+            "AUDIT_EVENT"
+          ]
+        },
+        "attachType": {
+          "enum": [
+            "BPF_LSM_MAC",
+            "BPF_LSM_CGROUP",
+            "KPROBE",
+            "FENTRY",
+            "UPROBE",
+            "TC",
+            "XDP",
+            "BACKEND_NATIVE",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_./:-]*$"
+        },
+        "prototype": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "hookReturnType": {
+          "enum": [
+            "INT_ERRNO",
+            "INT_BOOLEAN",
+            "VOID",
+            "BACKEND_DEFINED",
+            "UNKNOWN"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "BEFORE_PROTECTED_EFFECT",
+            "AFTER_PROTECTED_EFFECT",
+            "MIXED",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "canDeny": {
+          "type": "boolean"
+        },
+        "returnSemantics": {
+          "$ref": "#/$defs/ReturnSemantics"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "attachType",
+        "name",
+        "prototype",
+        "hookReturnType",
+        "phase",
+        "canDeny",
+        "returnSemantics",
+        "evidenceIds"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "attachType": {
+                "const": "BPF_LSM_MAC"
+              },
+              "hookReturnType": {
+                "const": "INT_ERRNO"
+              }
+            },
+            "required": [
+              "attachType",
+              "hookReturnType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "LSM"
+              },
+              "returnSemantics": {
+                "properties": {
+                  "convention": {
+                    "const": "MAC_ERRNO"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "attachType": {
+                "const": "BPF_LSM_CGROUP"
+              },
+              "hookReturnType": {
+                "const": "INT_ERRNO"
+              }
+            },
+            "required": [
+              "attachType",
+              "hookReturnType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "LSM"
+              },
+              "returnSemantics": {
+                "properties": {
+                  "convention": {
+                    "const": "CGROUP_GRANT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "hookReturnType": {
+                "const": "VOID"
+              }
+            },
+            "required": [
+              "hookReturnType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "canDeny": {
+                "const": false
+              },
+              "returnSemantics": {
+                "properties": {
+                  "convention": {
+                    "const": "VOID_AUDIT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "canDeny": {
+                "const": true
+              }
+            },
+            "required": [
+              "canDeny"
+            ]
+          },
+          "then": {
+            "properties": {
+              "hookReturnType": {
+                "enum": [
+                  "INT_ERRNO",
+                  "BACKEND_DEFINED"
+                ]
+              },
+              "returnSemantics": {
+                "properties": {
+                  "convention": {
+                    "enum": [
+                      "MAC_ERRNO",
+                      "CGROUP_GRANT",
+                      "BACKEND_NATIVE"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "attachType": {
+                "enum": [
+                  "BPF_LSM_MAC",
+                  "BPF_LSM_CGROUP"
+                ]
+              }
+            },
+            "required": [
+              "attachType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "LSM"
+              },
+              "hookReturnType": {
+                "enum": [
+                  "INT_ERRNO",
+                  "INT_BOOLEAN",
+                  "VOID"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "attachType": {
+                "enum": [
+                  "BPF_LSM_MAC",
+                  "BPF_LSM_CGROUP"
+                ]
+              },
+              "canDeny": {
+                "const": true
+              }
+            },
+            "required": [
+              "attachType",
+              "canDeny"
+            ]
+          },
+          "then": {
+            "properties": {
+              "hookReturnType": {
+                "const": "INT_ERRNO"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "hookReturnType": {
+                "const": "INT_BOOLEAN"
+              }
+            },
+            "required": [
+              "hookReturnType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "canDeny": {
+                "const": false
+              },
+              "returnSemantics": {
+                "properties": {
+                  "convention": {
+                    "const": "BOOLEAN_HOOK"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Privileges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trustTier": {
+          "enum": [
+            "T1_UNPRIVILEGED",
+            "T2_BROKER_ADAPTER",
+            "T3_PRIVILEGED_PROVIDER"
+          ]
+        },
+        "executionModel": {
+          "enum": [
+            "OUT_OF_PROCESS_GRPC",
+            "WASM",
+            "PRIVILEGED_BPF_ELF"
+          ]
+        },
+        "permissionProfileRef": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "linuxCapabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "CAP_BPF",
+              "CAP_PERFMON",
+              "CAP_NET_ADMIN",
+              "CAP_SYS_RESOURCE",
+              "CAP_SYS_ADMIN"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "brokerOperations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "READ_INVENTORY",
+              "FETCH_APPROVED_ARTIFACT",
+              "APPLY_TETRAGON_POLICY",
+              "APPLY_KUBEARMOR_POLICY",
+              "LOAD_APPROVED_BPF",
+              "READ_EVENT_STREAM",
+              "EXPORT_REDACTED_EVENTS",
+              "APPLY_WORKLOAD_TEMPLATE",
+              "APPLY_APPLICATION_CONFIG",
+              "APPLY_APPLICATION_INSTRUMENTATION",
+              "APPLY_APPROVED_LIVEPATCH",
+              "REQUEST_CONTAINMENT"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "hostAccess": {
+          "enum": [
+            "NONE",
+            "READ_KERNEL_METADATA",
+            "BROKER_MANAGED_OBJECTS"
+          ]
+        },
+        "networkAccess": {
+          "const": "BROKER_ONLY"
+        },
+        "arbitraryShell": {
+          "const": false
+        },
+        "arbitraryHostPaths": {
+          "const": false
+        },
+        "kubernetesOperations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "apiGroup": {
+                "type": "string",
+                "maxLength": 253,
+                "pattern": "^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)?$"
+              },
+              "resource": {
+                "enum": [
+                  "pods",
+                  "pods/status",
+                  "deployments",
+                  "replicasets",
+                  "daemonsets",
+                  "statefulsets",
+                  "jobs",
+                  "cronjobs",
+                  "namespaces",
+                  "nodes",
+                  "nodes/status",
+                  "events",
+                  "configmaps",
+                  "networkpolicies",
+                  "mitigationbindings",
+                  "mitigationdeployments",
+                  "scenariobundles"
+                ]
+              },
+              "verbs": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "get",
+                    "list",
+                    "watch",
+                    "create",
+                    "patch",
+                    "update",
+                    "delete"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 7,
+                "uniqueItems": true
+              },
+              "scope": {
+                "enum": [
+                  "BOUND_NAMESPACE",
+                  "BOUND_OBJECT",
+                  "CLUSTER_READ_ONLY"
+                ]
+              }
+            },
+            "required": [
+              "apiGroup",
+              "resource",
+              "verbs",
+              "scope"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "scope": {
+                      "const": "CLUSTER_READ_ONLY"
+                    }
+                  },
+                  "required": [
+                    "scope"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "verbs": {
+                      "items": {
+                        "enum": [
+                          "get",
+                          "list",
+                          "watch"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "trustTier",
+        "executionModel",
+        "permissionProfileRef",
+        "linuxCapabilities",
+        "brokerOperations",
+        "hostAccess",
+        "networkAccess",
+        "arbitraryShell",
+        "arbitraryHostPaths",
+        "kubernetesOperations"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "executionModel": {
+                "const": "PRIVILEGED_BPF_ELF"
+              }
+            },
+            "required": [
+              "executionModel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "trustTier": {
+                "const": "T3_PRIVILEGED_PROVIDER"
+              },
+              "hostAccess": {
+                "const": "BROKER_MANAGED_OBJECTS"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "trustTier": {
+                "const": "T1_UNPRIVILEGED"
+              }
+            },
+            "required": [
+              "trustTier"
+            ]
+          },
+          "then": {
+            "properties": {
+              "linuxCapabilities": {
+                "maxItems": 0
+              },
+              "hostAccess": {
+                "const": "NONE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxPrograms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "maxLinks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "maxMaps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "maxMapBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxPinnedBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxEventsPerSecond": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxEventBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "maxQueueBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxPluginMemoryBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxPluginCpuMilli": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64000
+        },
+        "maxDecisionLatencyMicros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "onExceeded": {
+          "const": "REJECT_OR_STOP_NEW_ACTIVATIONS_WITH_STATUS"
+        }
+      },
+      "required": [
+        "maxPrograms",
+        "maxLinks",
+        "maxMaps",
+        "maxMapBytes",
+        "maxPinnedBytes",
+        "maxEventsPerSecond",
+        "maxEventBytes",
+        "maxQueueBytes",
+        "maxPluginMemoryBytes",
+        "maxPluginCpuMilli",
+        "maxDecisionLatencyMicros",
+        "onExceeded"
+      ]
+    },
+    "Variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "backendId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "adapterId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "nativePayloadArtifactId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requiredCapabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hook"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "privileges": {
+          "$ref": "#/$defs/Privileges"
+        },
+        "budgets": {
+          "$ref": "#/$defs/Budgets"
+        },
+        "sideEffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "residualRisk": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "id",
+        "backendId",
+        "adapterId",
+        "nativePayloadArtifactId",
+        "requiredCapabilities",
+        "hooks",
+        "privileges",
+        "budgets",
+        "sideEffects",
+        "residualRisk"
+      ]
+    },
+    "Rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supported": {
+          "type": "boolean"
+        },
+        "strategy": {
+          "enum": [
+            "UNLOAD_OWNED_OBJECTS",
+            "RESTORE_PREVIOUS_GENERATION",
+            "RECREATE_WORKLOAD",
+            "BACKEND_TYPED_PROCEDURE",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "atomicityScope": {
+          "enum": [
+            "NONE",
+            "SINGLE_BACKEND_OBJECT",
+            "NODE_LOCAL_VERIFIED"
+          ]
+        },
+        "requiresRestart": {
+          "type": "boolean"
+        },
+        "procedure": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "irreversibleEffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "coverageGap": {
+          "enum": [
+            "NONE_VERIFIED",
+            "POSSIBLE",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "maximumCompletionMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "globalAtomicity": {
+          "const": false
+        },
+        "newGenerationOnRollback": {
+          "const": true
+        },
+        "baselineRequirement": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "policyRef": {
+                  "$ref": "#/$defs/Identifier"
+                },
+                "requiredEffect": {
+                  "$ref": "#/$defs/Effect"
+                },
+                "validUntil": {
+                  "$ref": "#/$defs/UtcTimestamp"
+                }
+              },
+              "required": [
+                "policyRef",
+                "requiredEffect",
+                "validUntil"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "supported",
+        "strategy",
+        "atomicityScope",
+        "requiresRestart",
+        "procedure",
+        "irreversibleEffects",
+        "coverageGap",
+        "maximumCompletionMs",
+        "globalAtomicity",
+        "newGenerationOnRollback",
+        "baselineRequirement"
+      ]
+    },
+    "EvidenceMatrixRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "cveIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,19}$"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "exploitPrecondition": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "interceptedAction": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "boundaryEvidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "routeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "positiveTest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "negativeTest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "bypassTests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "sideEffectTests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "localValidation": {
+          "$ref": "#/$defs/LocalValidation"
+        }
+      },
+      "required": [
+        "id",
+        "claim",
+        "cveIds",
+        "exploitPrecondition",
+        "interceptedAction",
+        "boundaryEvidenceIds",
+        "routeIds",
+        "positiveTest",
+        "negativeTest",
+        "bypassTests",
+        "sideEffectTests",
+        "localValidation"
+      ]
+    },
+    "Applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "AFFECTED",
+            "NOT_AFFECTED",
+            "FIXED",
+            "UNKNOWN"
+          ]
+        },
+        "cveIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,19}$"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "productIdentifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "assessment": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 8192
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "unknownPolicy": {
+          "const": "REJECT_ENFORCEMENT"
+        },
+        "advisoryIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[A-Z][A-Z0-9._:-]*$"
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "knownContradictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "maxItems": 64
+        },
+        "existingDangerousObjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "maxItems": 64
+        },
+        "productMatchers": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "productId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "packageEcosystem": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "versionScheme": {
+                "enum": [
+                  "RPM",
+                  "DEBIAN",
+                  "SEMVER",
+                  "VENDOR_DEFINED"
+                ]
+              },
+              "affectedVersionExpression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "backportAssessment": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "configurationPredicates": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "maxItems": 64
+              },
+              "loadedObjectState": {
+                "enum": [
+                  "UNKNOWN",
+                  "ON_DISK_ONLY",
+                  "LOADED",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "evidenceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Identifier"
+                },
+                "maxItems": 64,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "productId",
+              "packageEcosystem",
+              "versionScheme",
+              "affectedVersionExpression",
+              "backportAssessment",
+              "configurationPredicates",
+              "loadedObjectState",
+              "evidenceIds"
+            ]
+          }
+        }
+      },
+      "required": [
+        "status",
+        "cveIds",
+        "productIdentifiers",
+        "preconditions",
+        "exclusions",
+        "assessment",
+        "evidenceIds",
+        "unknownPolicy",
+        "advisoryIds",
+        "knownContradictions",
+        "existingDangerousObjects",
+        "productMatchers"
+      ]
+    },
+    "AttestationRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "placement": {
+          "const": "EXTERNAL_OCI_REFERRER_OR_OUT_OF_BAND"
+        },
+        "subject": {
+          "const": "FINAL_OCI_WRAPPER_DIGEST"
+        },
+        "predicateType": {
+          "const": "https://vetomesh.security.example/attestations/validation/v1alpha1"
+        },
+        "validatorSignerPolicyRef": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "publisherSignerPolicyRef": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "requiredForEnforcement": {
+          "const": true
+        },
+        "verificationAuthority": {
+          "const": "LOCAL_ROOT_POLICY"
+        }
+      },
+      "required": [
+        "placement",
+        "subject",
+        "predicateType",
+        "validatorSignerPolicyRef",
+        "publisherSignerPolicyRef",
+        "requiredForEnforcement",
+        "verificationAuthority"
+      ]
+    },
+    "Lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800000
+        },
+        "renewalGraceMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "clock": {
+          "const": "NODE_LOCAL_MONOTONIC"
+        },
+        "renewalAuthority": {
+          "const": "NEW_AUTHORIZED_INTENT"
+        },
+        "onExpiry": {
+          "enum": [
+            "KEEP_LAST_VERIFIED_WITH_EXPIRED_STATUS",
+            "REQUEST_PREAUTHORIZED_CONTAINMENT",
+            "UNLOAD_OWNED_POLICY_WITH_UNPROTECTED_STATUS"
+          ]
+        }
+      },
+      "required": [
+        "durationMs",
+        "renewalGraceMs",
+        "clock",
+        "renewalAuthority",
+        "onExpiry"
+      ]
+    },
+    "OfflineAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "onCollectorLoss": {
+          "const": "CONTINUE_LOCAL_WITH_BOUNDED_BUFFER"
+        },
+        "onControllerLoss": {
+          "enum": [
+            "KEEP_LAST_VERIFIED_UNTIL_LEASE",
+            "REQUEST_PREAUTHORIZED_CONTAINMENT",
+            "UNLOAD_OWNED_POLICY_WITH_UNPROTECTED_STATUS"
+          ]
+        },
+        "onHookAbsent": {
+          "const": "REPORT_UNSUPPORTED"
+        },
+        "onHandleLost": {
+          "const": "REPORT_COVERAGE_MISMATCH"
+        }
+      },
+      "required": [
+        "onCollectorLoss",
+        "onControllerLoss",
+        "onHookAbsent",
+        "onHandleLost"
+      ]
+    },
+    "FailurePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "silentFallback": {
+          "const": "FORBIDDEN"
+        },
+        "unknownSecurityFields": {
+          "const": "REJECT"
+        },
+        "unknownAdaptationScope": {
+          "const": "REJECT"
+        },
+        "unknownCapability": {
+          "const": "REJECT_ACTIVATION"
+        },
+        "missingHook": {
+          "const": "UNSUPPORTED_WITHOUT_FAIL_CLOSED_CLAIM"
+        },
+        "coverageMismatch": {
+          "const": "REJECT_NEW_ACTIVATION_AND_REPORT"
+        },
+        "retainCurrentOnlyIfHandlesVerified": {
+          "const": true
+        }
+      },
+      "required": [
+        "silentFallback",
+        "unknownSecurityFields",
+        "unknownAdaptationScope",
+        "unknownCapability",
+        "missingHook",
+        "coverageMismatch",
+        "retainCurrentOnlyIfHandlesVerified"
+      ]
+    },
+    "Spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "specVersion": {
+          "const": "0.1.0"
+        },
+        "pluginAbiVersion": {
+          "const": "v1alpha1"
+        },
+        "designOnly": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "enum": [
+            "DISABLED",
+            "AUDIT",
+            "ENFORCE"
+          ]
+        },
+        "adaptationScope": {
+          "$ref": "#/$defs/AdaptationScope"
+        },
+        "requiresRestart": {
+          "type": "boolean"
+        },
+        "evidenceMaturity": {
+          "$ref": "#/$defs/EvidenceMaturity"
+        },
+        "localValidation": {
+          "$ref": "#/$defs/LocalValidation"
+        },
+        "applicability": {
+          "$ref": "#/$defs/Applicability"
+        },
+        "sourceEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "logicalIR": {
+          "$ref": "#/$defs/LogicalIR"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Variant"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "compatibility": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CompatibilityRecord"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "evidenceMatrix": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceMatrixRow"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "rollback": {
+          "$ref": "#/$defs/Rollback"
+        },
+        "validityForNewActivation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notBefore": {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            "notAfter": {
+              "$ref": "#/$defs/UtcTimestamp"
+            }
+          },
+          "required": [
+            "notBefore",
+            "notAfter"
+          ]
+        },
+        "activeLease": {
+          "$ref": "#/$defs/Lease"
+        },
+        "offlineAction": {
+          "$ref": "#/$defs/OfflineAction"
+        },
+        "failurePolicy": {
+          "$ref": "#/$defs/FailurePolicy"
+        },
+        "attestationRequirements": {
+          "$ref": "#/$defs/AttestationRequirements"
+        }
+      },
+      "required": [
+        "specVersion",
+        "pluginAbiVersion",
+        "designOnly",
+        "enabled",
+        "mode",
+        "adaptationScope",
+        "requiresRestart",
+        "evidenceMaturity",
+        "localValidation",
+        "applicability",
+        "sourceEvidence",
+        "logicalIR",
+        "coverage",
+        "artifacts",
+        "variants",
+        "compatibility",
+        "evidenceMatrix",
+        "rollback",
+        "validityForNewActivation",
+        "activeLease",
+        "offlineAction",
+        "failurePolicy",
+        "attestationRequirements"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "DISABLED"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "enabled": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": false
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "DISABLED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "AUDIT",
+                  "ENFORCE"
+                ]
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "designOnly": {
+                "const": true
+              }
+            },
+            "required": [
+              "designOnly"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "DISABLED"
+              },
+              "localValidation": {
+                "const": "UNTESTED"
+              },
+              "evidenceMaturity": {
+                "const": "DESIGN_ONLY"
+              },
+              "enabled": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "adaptationScope": {
+                "const": "WORKLOAD_RECREATE"
+              }
+            },
+            "required": [
+              "adaptationScope"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requiresRestart": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "logicalIR": {
+                "properties": {
+                  "effect": {
+                    "enum": [
+                      "DENY_OPERATION",
+                      "DENY_PREREQUISITE"
+                    ]
+                  }
+                },
+                "required": [
+                  "effect"
+                ]
+              }
+            },
+            "required": [
+              "logicalIR"
+            ]
+          },
+          "then": {
+            "properties": {
+              "logicalIR": {
+                "properties": {
+                  "boundary": {
+                    "properties": {
+                      "phase": {
+                        "const": "BEFORE_PROTECTED_EFFECT"
+                      },
+                      "evidenceIds": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "coverage": {
+                "properties": {
+                  "claim": {
+                    "enum": [
+                      "DECLARED_ROUTES_ONLY",
+                      "ALL_APPLICABLE_ROUTES"
+                    ]
+                  },
+                  "routes": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "variants": {
+                "items": {
+                  "properties": {
+                    "hooks": {
+                      "contains": {
+                        "properties": {
+                          "canDeny": {
+                            "const": true
+                          },
+                          "phase": {
+                            "const": "BEFORE_PROTECTED_EFFECT"
+                          },
+                          "hookReturnType": {
+                            "enum": [
+                              "INT_ERRNO",
+                              "BACKEND_DEFINED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "canDeny",
+                          "phase",
+                          "hookReturnType"
+                        ]
+                      },
+                      "minContains": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "ENFORCE"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "designOnly": {
+                "const": false
+              },
+              "localValidation": {
+                "const": "PASSED"
+              },
+              "evidenceMaturity": {
+                "enum": [
+                  "DOCUMENTED_MECHANISM",
+                  "PUBLIC_POC",
+                  "VENDOR_DEMO"
+                ]
+              },
+              "applicability": {
+                "properties": {
+                  "status": {
+                    "const": "AFFECTED"
+                  }
+                }
+              },
+              "logicalIR": {
+                "properties": {
+                  "effect": {
+                    "enum": [
+                      "DENY_OPERATION",
+                      "DENY_PREREQUISITE",
+                      "CONTAIN",
+                      "REPLACE_CODE"
+                    ]
+                  }
+                }
+              },
+              "artifacts": {
+                "minItems": 1
+              },
+              "variants": {
+                "items": {
+                  "properties": {
+                    "nativePayloadArtifactId": {
+                      "$ref": "#/$defs/Identifier"
+                    },
+                    "requiredCapabilities": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              },
+              "compatibility": {
+                "contains": {
+                  "properties": {
+                    "localValidation": {
+                      "const": "PASSED"
+                    }
+                  },
+                  "required": [
+                    "localValidation"
+                  ]
+                },
+                "minContains": 1
+              },
+              "evidenceMatrix": {
+                "items": {
+                  "properties": {
+                    "localValidation": {
+                      "const": "PASSED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "designOnly": {
+                "const": false
+              }
+            },
+            "required": [
+              "designOnly"
+            ]
+          },
+          "then": {
+            "properties": {
+              "applicability": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "cveIds": {
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "advisoryIds": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

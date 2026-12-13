@@ -1,0 +1,41 @@
+[Unit]
+Description=VetoMesh enrolled marker CRI reader
+After=systemd-tmpfiles-setup.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=vm-cri-marker
+Group=vm-cri-marker
+ExecStartPre=+/usr/libexec/vetomesh/vetomesh-cri-read-proxy cleanup-marker
+ExecStart=/usr/libexec/vetomesh/vetomesh-cri-read-proxy serve marker
+ExecStartPost=+/usr/libexec/vetomesh/vetomesh-cri-read-proxy publish-marker
+ExecStopPost=+/usr/libexec/vetomesh/vetomesh-cri-read-proxy cleanup-marker
+TimeoutStartSec=10s
+TimeoutStopSec=5s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+TemporaryFileSystem=/run:ro
+# One bind keeps staging and publication on the same host-backed mount.
+BindPaths=/run/vetomesh-cri-read/projected-marker
+BindReadOnlyPaths=/run/systemd/notify
+ReadWritePaths=/run/vetomesh-cri-read/projected-marker
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+TasksMax=32
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,80 @@
+{{- if .Values.operator.enabled }}
+{{- $o := .Values.operator }}
+{{- $name := printf "%s-operator" .Release.Name }}
+{{- $namespace := .Release.Namespace }}
+{{- $role := printf "%s.%s" $name $namespace }}
+{{- if eq $o.approvalNamespace $o.recoveryNamespace }}
+{{- fail "operator approval and recovery namespaces must be distinct" }}
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  namespace: {{ $namespace }}
+automountServiceAccountToken: false
+{{- $node := required "operator.nodeName is required" $o.nodeName }}
+{{- $workload := required "operator.workloadNamespace is required" $o.workloadNamespace }}
+{{- $policyRules := list
+  (dict "apiGroups" (list "vetomesh.security.example") "resources" (list "mitigationdeployments") "resourceNames" (list (required "operator.deploymentName is required" $o.deploymentName)) "verbs" (list "get" "list" "watch"))
+  (dict "apiGroups" (list "vetomesh.security.example") "resources" (list "mitigationbindings") "verbs" (list "list" "create"))
+  (dict "apiGroups" (list "vetomesh.security.example") "resources" (list "mitigationbindings") "resourceNames" (list (required "operator.bindingName is required" $o.bindingName)) "verbs" (list "get" "patch"))
+}}
+{{- $roles := list
+  (dict "suffix" "policy" "ns" (required "operator.policyNamespace is required" $o.policyNamespace) "rules" $policyRules)
+  (dict "suffix" "pod" "ns" $workload "rules" (list (dict "apiGroups" (list "") "resources" (list "pods") "resourceNames" (list (required "operator.podName is required" $o.podName)) "verbs" (list "get"))))
+  (dict "suffix" "lease" "ns" "kube-node-lease" "rules" (list (dict "apiGroups" (list "coordination.k8s.io") "resources" (list "leases") "resourceNames" (list $node) "verbs" (list "get"))))
+  (dict "suffix" "approval" "ns" (required "operator.approvalNamespace is required" $o.approvalNamespace) "rules" (list (dict "apiGroups" (list "") "resources" (list "configmaps") "resourceNames" (list (required "operator.approvalName is required" $o.approvalName)) "verbs" (list "get"))))
+  (dict "suffix" "recovery" "ns" (required "operator.recoveryNamespace is required" $o.recoveryNamespace) "rules" (list (dict "apiGroups" (list "") "resources" (list "configmaps") "resourceNames" (list (required "operator.recoveryName is required" $o.recoveryName)) "verbs" (list "get"))))
+}}
+{{- range $binding := $roles }}
+{{- $scopedName := printf "%s-%s" $role $binding.suffix }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $scopedName }}
+  namespace: {{ $binding.ns | quote }}
+rules: {{- toYaml $binding.rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $scopedName }}
+  namespace: {{ $binding.ns | quote }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $scopedName }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ $namespace }}
+{{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $role }}
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    resourceNames: ["kube-system", {{ $workload | quote }}]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    resourceNames: [{{ $node | quote }}]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $role }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $role }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ $namespace }}
+{{- end }}

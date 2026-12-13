@@ -1,0 +1,501 @@
+syntax = "proto3";
+package vetomesh.v1alpha1;
+option go_package = "github.com/tokenonaut/vetomesh/api/gen/vetomesh/v1alpha1;vetomeshv1alpha1";
+
+import "vetomesh/v1alpha1/options.proto";
+import "vetomesh/v1alpha1/scenario.proto";
+import "vetomesh/v1alpha1/lifecycle.proto";
+import "vetomesh/v1alpha1/events.proto";
+
+message ConditionResult {
+  enum Value {
+    UNSPECIFIED = 0;
+    TRUE = 1;
+    FALSE = 2;
+    UNKNOWN = 3;
+  }
+}
+
+message ValueKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    STRING = 1;
+    BOOLEAN = 2;
+    UINT64 = 3;
+    STRING_LIST = 4;
+  }
+}
+
+message EvidenceAuthority {
+  enum Value {
+    UNSPECIFIED = 0;
+    UNTRUSTED_EVIDENCE = 1;
+    PROPOSAL_ONLY = 2;
+    VALIDATION_ONLY = 3;
+  }
+}
+
+message InventoryFactKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    KERNEL = 1;
+    RUNTIME = 2;
+    WORKLOAD = 3;
+    PACKAGE = 4;
+    APPLICATION = 5;
+    CNI = 6;
+    CAPABILITY = 7;
+  }
+}
+
+message InventoryFactState {
+  enum Value {
+    UNSPECIFIED = 0;
+    KNOWN = 1;
+    UNKNOWN = 2;
+    STALE = 3;
+  }
+}
+
+message DetectorEnvelopeKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    DATA = 1;
+    GAP = 2;
+    HEARTBEAT = 3;
+    END = 4;
+  }
+}
+
+message StreamEndReason {
+  enum Value {
+    UNSPECIFIED = 0;
+    COMPLETE = 1;
+    CANCELLED = 2;
+    DEADLINE = 3;
+    SOURCE_UNAVAILABLE = 4;
+  }
+}
+
+message ExportState {
+  enum Value {
+    UNSPECIFIED = 0;
+    ACCEPTED = 1;
+    REJECTED = 2;
+    UNKNOWN = 3;
+  }
+}
+
+message ResponseActionKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    APPLY_APPROVED_PLAN = 1;
+    ROLLBACK_APPROVED_PLAN = 2;
+    UNLOAD_OWNED_PLAN = 3;
+  }
+}
+
+message ResponseVerification {
+  enum Value {
+    UNSPECIFIED = 0;
+    REQUESTED = 1;
+    VERIFIED = 2;
+    FAILED = 3;
+    UNKNOWN = 4;
+  }
+}
+
+message ConditionAssessment {
+  optional string id = 1 [(format) = "identifier"];
+  optional ConditionResult.Value result = 2;
+  optional string reason = 3;
+  repeated ContentReference evidence = 4;
+}
+
+message StringList {
+  repeated string values = 1;
+}
+
+message FeedSyncRequest {
+  optional OperationContext context = 1;
+  optional string source_profile_id = 2 [(format) = "identifier"];
+  optional Cursor after = 3 [(nullable) = true];
+  optional uint32 max_records = 4;
+}
+
+message AdvisoryRecord {
+  optional string record_id = 1 [(format) = "uuid"];
+  optional string source_profile_id = 2 [(format) = "identifier"];
+  optional string source_revision = 3;
+  optional string recorded_at = 4 [(format) = "timestamp"];
+  repeated string cve_ids = 5 [(format) = "cve"];
+  repeated string advisory_ids = 6;
+  optional ContentReference raw_document = 7;
+  optional RecordReference normalized_claims = 8;
+  optional EvidenceAuthority.Value authority = 9;
+}
+
+message FeedBatch {
+  repeated AdvisoryRecord records = 1;
+  optional Cursor next_cursor = 2;
+  optional string complete_through = 3 [(nullable) = true, (format) = "timestamp"];
+  optional bool has_more = 4;
+  repeated string warnings = 5;
+}
+
+message InventoryCollectRequest {
+  optional OperationContext context = 1;
+  optional string binding_id = 2 [(format) = "uuid"];
+  optional string target_selection_digest = 3 [(format) = "digest"];
+  repeated InventoryFactKind.Value requested_fact_kinds = 4;
+  optional uint32 max_age_ms = 5 [(min_value) = 1];
+}
+
+message InventoryFact {
+  optional string fact_id = 1 [(format) = "uuid"];
+  optional string target_id = 2 [(format) = "identifier"];
+  optional InventoryFactKind.Value kind = 3;
+  optional InventoryFactState.Value state = 4;
+  optional string observed_at = 5 [(format) = "timestamp"];
+  optional string expires_at = 6 [(format) = "timestamp"];
+  optional RecordReference record = 7 [(nullable) = true];
+  repeated ContentReference provenance = 8;
+}
+
+message InventorySnapshot {
+  optional string snapshot_digest = 1 [(format) = "digest"];
+  optional string captured_at = 2 [(format) = "timestamp"];
+  optional string expires_at = 3 [(format) = "timestamp"];
+  optional TargetSnapshot targets = 4;
+  repeated InventoryFact facts = 5;
+  repeated InventoryFactKind.Value missing_fact_kinds = 6;
+  repeated string warnings = 7;
+}
+
+message AnalyzerAssessRequest {
+  optional OperationContext context = 1;
+  optional BundleReference bundle = 2;
+  optional InventorySnapshot inventory = 3;
+  repeated RecordReference advisories = 4;
+  optional Effect.Value required_effect = 5;
+  optional AdaptationScope.Value adaptation_scope = 6;
+  optional bool restart_allowed = 7;
+}
+
+message AnalysisResult {
+  optional string analysis_id = 1 [(format) = "uuid"];
+  optional ApplicabilityStatus.Value applicability = 2;
+  repeated ConditionAssessment conditions = 3;
+  repeated string candidate_variant_ids = 4 [(format) = "identifier"];
+  optional EvidenceMaturity.Value evidence_maturity = 5;
+  optional LocalValidation.Value local_validation = 6;
+  repeated string residual_risks = 7;
+  optional RecordReference proposal = 8 [(nullable) = true];
+  optional EvidenceAuthority.Value authority = 9;
+}
+
+message ProgramResolveRequest {
+  optional OperationContext context = 1;
+  optional BundleReference bundle = 2;
+  optional string variant_id = 3 [(format) = "identifier"];
+  optional LogicalIR logical_ir = 4;
+  optional AdaptationScope.Value adaptation_scope = 5;
+  optional string backend_id = 6 [(format) = "identifier"];
+  optional string capability_snapshot_digest = 7 [(format) = "digest"];
+  optional string compatibility_record_id = 8 [(format) = "identifier"];
+}
+
+message CompilerIdentity {
+  optional string name = 1 [(format) = "identifier"];
+  optional string version = 2;
+  optional string build_digest = 3 [(format) = "digest"];
+}
+
+message ProgramOffer {
+  optional string offer_id = 1 [(format) = "uuid"];
+  optional string variant_id = 2 [(format) = "identifier"];
+  optional Effect.Value effect = 3;
+  repeated ArtifactReference payloads = 4;
+  repeated Hook hooks = 5;
+  optional Privileges privileges = 6;
+  optional Budgets budgets = 7;
+  optional bool requires_restart = 8;
+  optional CompilerIdentity compiler = 9 [(nullable) = true];
+  repeated ArtifactReference provenance = 10;
+  repeated string side_effects = 11;
+  repeated string limitations = 12;
+}
+
+message DetectorWatchRequest {
+  optional OperationContext context = 1;
+  optional string detector_profile_id = 2 [(format) = "identifier"];
+  optional string target_snapshot_digest = 3 [(format) = "digest"];
+  optional Cursor start_after = 4 [(nullable) = true];
+  optional uint32 max_records_per_message = 5;
+}
+
+message DetectorData {
+  optional Cursor cursor = 1;
+  repeated DetectionRecord records = 2;
+}
+
+message DetectorHeartbeat {
+  optional Cursor cursor = 1;
+  optional string observed_at = 2 [(format) = "timestamp"];
+  optional string target_snapshot_digest = 3 [(format) = "digest"];
+  optional uint64 source_loss_total = 4;
+}
+
+message DetectorEnd {
+  optional Cursor last_cursor = 1 [(nullable) = true];
+  optional StreamEndReason.Value reason = 2;
+}
+
+message ValidatorAttestRequest {
+  optional OperationContext context = 1;
+  optional AuthorizationReference authorization = 2;
+  optional BundleReference bundle = 3;
+  optional string variant_id = 4 [(format) = "identifier"];
+  repeated string compatibility_record_ids = 5 [(format) = "identifier"];
+  repeated ArtifactReference test_reports = 6;
+  optional string plan_digest = 7 [(nullable) = true, (format) = "digest"];
+  optional string predicate_type = 8 [(format) = "https_uri"];
+}
+
+message AttestationResult {
+  optional string validation_id = 1 [(format) = "uuid"];
+  optional string subject_digest = 2 [(format) = "digest"];
+  optional LocalValidation.Value local_validation = 3;
+  optional EvidenceMaturity.Value evidence_maturity = 4;
+  optional ExternalAttestationReference attestation = 5 [(nullable) = true];
+  optional string expires_at = 6 [(format) = "timestamp"];
+  repeated Violation violations = 7;
+  optional EvidenceAuthority.Value authority = 8;
+}
+
+message EnricherRequest {
+  optional OperationContext context = 1;
+  optional string profile_id = 2 [(format) = "identifier"];
+  optional RecordReference input = 3;
+  optional string allowed_namespace = 4 [(format) = "identifier"];
+}
+
+message EnrichmentField {
+  optional string namespace = 1 [(format) = "identifier"];
+  optional string key = 2 [(format) = "identifier"];
+  optional TypedValue value = 3;
+  optional string observed_at = 4 [(format) = "timestamp"];
+  optional string expires_at = 5 [(format) = "timestamp"];
+  repeated ContentReference provenance = 6;
+}
+
+message EnrichmentPatch {
+  optional string input_record_id = 1 [(format) = "uuid"];
+  optional string input_digest = 2 [(format) = "digest"];
+  optional string producer_id = 3 [(format) = "identifier"];
+  repeated EnrichmentField additions = 4;
+}
+
+message ExporterRequest {
+  optional OperationContext context = 1;
+  optional AuthorizationReference authorization = 2;
+  optional string destination_profile_id = 3 [(format) = "identifier"];
+  repeated ExportItem records = 4;
+}
+
+message ExportItem {
+  optional RecordReference record = 1;
+  optional string idempotency_key = 2 [(format) = "token"];
+}
+
+message ExportReceipt {
+  optional string record_id = 1 [(format) = "uuid"];
+  optional string destination_profile_id = 2 [(format) = "identifier"];
+  optional string idempotency_key = 3 [(format) = "token"];
+  optional ExportState.Value state = 4;
+  optional DurabilityBoundary.Value durability = 5;
+  optional string boundary_id = 6 [(format) = "identifier"];
+  optional string committed_at = 7 [(nullable) = true, (format) = "timestamp"];
+  optional string retention_until = 8 [(nullable) = true, (format) = "timestamp"];
+  optional string ack_id = 9 [(nullable) = true];
+  repeated FailureDomain.Value survives_failures = 10;
+  repeated ContentReference evidence = 11;
+  optional Error error = 12 [(nullable) = true];
+}
+
+message ExportReceiptBatch {
+  optional string batch_id = 1 [(format) = "uuid"];
+  repeated ExportReceipt receipts = 2;
+}
+
+message ResponderRequest {
+  optional OperationContext context = 1;
+  optional AuthorizationReference authorization = 2;
+  optional string response_profile_id = 3 [(format) = "identifier"];
+  repeated RecordReference finding_refs = 4;
+  optional ResponseAction action = 5;
+}
+
+message ApplyApprovedPlan {
+  optional CandidatePlan plan = 1;
+  optional StageReceipt stage = 2;
+  optional ValidationReceipt validation = 3;
+  repeated ExternalAttestationReference attestations = 4;
+}
+
+message RollbackApprovedPlan {
+  optional string binding_id = 1 [(format) = "uuid"];
+  optional string target_plan_digest = 2 [(format) = "digest"];
+  optional string rollback_plan_digest = 3 [(format) = "digest"];
+}
+
+message UnloadOwnedPlan {
+  optional string binding_id = 1 [(format) = "uuid"];
+  repeated string owned_handles = 2 [(format) = "token"];
+}
+
+message ResponseReceipt {
+  optional string response_id = 1 [(format) = "uuid"];
+  optional string response_profile_id = 2 [(format) = "identifier"];
+  optional ResponseActionKind.Value action_kind = 3;
+  optional string lifecycle_transaction_id = 4 [(format) = "uuid"];
+  optional OperationStatus operation = 5;
+  optional ResponseVerification.Value verification = 6;
+  optional string observed_at = 7 [(format) = "timestamp"];
+  repeated ContentReference evidence = 8;
+}
+
+message TypedValue {
+  optional ValueKind.Value kind = 1;
+  oneof value {
+    string string_value = 2;
+    bool boolean_value = 3;
+    uint64 uint64_value = 4;
+    StringList string_list_value = 5;
+  }
+}
+message DetectorEnvelope {
+  optional DetectorEnvelopeKind.Value kind = 1;
+  oneof body {
+    DetectorData data = 2;
+    EventGap gap = 3;
+    DetectorHeartbeat heartbeat = 4;
+    DetectorEnd end = 5;
+  }
+}
+message ResponseAction {
+  optional ResponseActionKind.Value kind = 1;
+  oneof body {
+    ApplyApprovedPlan apply_approved_plan = 2;
+    RollbackApprovedPlan rollback_approved_plan = 3;
+    UnloadOwnedPlan unload_owned_plan = 4;
+  }
+}
+
+message FeedSyncResult {
+  optional bool ok = 1;
+  oneof outcome {
+    FeedBatch value = 2;
+    Error error = 3;
+  }
+}
+
+service Feed {
+  rpc Sync(FeedSyncRequest) returns (FeedSyncResult);
+}
+
+message InventoryCollectResult {
+  optional bool ok = 1;
+  oneof outcome {
+    InventorySnapshot value = 2;
+    Error error = 3;
+  }
+}
+
+service Inventory {
+  rpc Collect(InventoryCollectRequest) returns (InventoryCollectResult);
+}
+
+message AnalyzerAssessResult {
+  optional bool ok = 1;
+  oneof outcome {
+    AnalysisResult value = 2;
+    Error error = 3;
+  }
+}
+
+service Analyzer {
+  rpc Assess(AnalyzerAssessRequest) returns (AnalyzerAssessResult);
+}
+
+message ProgramProviderResolveResult {
+  optional bool ok = 1;
+  oneof outcome {
+    ProgramOffer value = 2;
+    Error error = 3;
+  }
+}
+
+service ProgramProvider {
+  rpc Resolve(ProgramResolveRequest) returns (ProgramProviderResolveResult);
+}
+
+message DetectorWatchResult {
+  optional bool ok = 1;
+  oneof outcome {
+    DetectorEnvelope value = 2;
+    Error error = 3;
+  }
+}
+
+service Detector {
+  rpc Watch(DetectorWatchRequest) returns (stream DetectorWatchResult);
+}
+
+message ValidatorAttestResult {
+  optional bool ok = 1;
+  oneof outcome {
+    AttestationResult value = 2;
+    Error error = 3;
+  }
+}
+
+service Validator {
+  rpc Attest(ValidatorAttestRequest) returns (ValidatorAttestResult);
+}
+
+message EnricherEnrichResult {
+  optional bool ok = 1;
+  oneof outcome {
+    EnrichmentPatch value = 2;
+    Error error = 3;
+  }
+}
+
+service Enricher {
+  rpc Enrich(EnricherRequest) returns (EnricherEnrichResult);
+}
+
+message ExporterExportResult {
+  optional bool ok = 1;
+  oneof outcome {
+    ExportReceiptBatch value = 2;
+    Error error = 3;
+  }
+}
+
+service Exporter {
+  rpc Export(ExporterRequest) returns (ExporterExportResult);
+}
+
+message ResponderRespondResult {
+  optional bool ok = 1;
+  oneof outcome {
+    ResponseReceipt value = 2;
+    Error error = 3;
+  }
+}
+
+service Responder {
+  rpc Respond(ResponderRequest) returns (ResponderRespondResult);
+}

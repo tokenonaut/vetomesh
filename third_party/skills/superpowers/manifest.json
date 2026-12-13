@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/obra/superpowers",
+  "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "revision_date": "2026-12-12T00:00:15Z",
+  "retrieved_date": "2026-12-12",
+  "license": "MIT",
+  "license_paths": [
+    "third_party/skills/superpowers/LICENSE"
+  ],
+  "selected_skills": [
+    {
+      "name": "dispatching-parallel-agents",
+      "upstream_path": "skills/dispatching-parallel-agents",
+      "local_path": ".agents/skills/dispatching-parallel-agents"
+    },
+    {
+      "name": "receiving-code-review",
+      "upstream_path": "skills/receiving-code-review",
+      "local_path": ".agents/skills/receiving-code-review"
+    },
+    {
+      "name": "using-git-worktrees",
+      "upstream_path": "skills/using-git-worktrees",
+      "local_path": ".agents/skills/using-git-worktrees"
+    },
+    {
+      "name": "verification-before-completion",
+      "upstream_path": "skills/verification-before-completion",
+      "local_path": ".agents/skills/verification-before-completion"
+    }
+  ],
+  "files": [
+    {
+      "local_path": ".agents/skills/dispatching-parallel-agents/SKILL.md",
+      "upstream_path": "skills/dispatching-parallel-agents/SKILL.md",
+      "git_blob_sha1": "3fa091b348bbe0a18eaa0e17e9092c97f7005cbe",
+      "sha256": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c",
+      "size": 6078,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/receiving-code-review/SKILL.md",
+      "upstream_path": "skills/receiving-code-review/SKILL.md",
+      "git_blob_sha1": "950da7b74bf6dbed6b8726d12ddadd65a9f5fda7",
+      "sha256": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438",
+      "size": 6203,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/using-git-worktrees/SKILL.md",
+      "upstream_path": "skills/using-git-worktrees/SKILL.md",
+      "git_blob_sha1": "6c582179f7859f267ff34de225828f69dd208430",
+      "sha256": "6bbbcfc3efe0babb016239d0a9faa487a5dc4714e4a20f45994c19950a3ecdd0",
+      "size": 8671,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/verification-before-completion/SKILL.md",
+      "upstream_path": "skills/verification-before-completion/SKILL.md",
+      "git_blob_sha1": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc",
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "size": 3646,
+      "mode": "100644"
+    },
+    {
+      "local_path": "third_party/skills/superpowers/LICENSE",
+      "upstream_path": "LICENSE",
+      "git_blob_sha1": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+      "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+      "size": 1070,
+      "mode": "100644"
+    }
+  ]
+}

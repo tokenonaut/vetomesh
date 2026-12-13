@@ -1,0 +1,39 @@
+[Unit]
+Description=VetoMesh vm37 observation broker
+ConditionHost=vm37-node
+PartOf=vetomesh-observe.target
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+TemporaryFileSystem=/run:ro,nosuid,nodev,noexec,mode=0755
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+BindReadOnlyPaths=-/etc/resolv.conf
+Restart=on-failure
+RestartSec=5s
+User=root
+Group=root
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE
+BindReadOnlyPaths=/etc/vetomesh-roles/broker:/etc/vetomesh
+BindReadOnlyPaths=/etc/vetomesh-roles/adapter:/run/vm37
+BindReadOnlyPaths=/var/lib/vetomesh/observe-layout
+BindReadOnlyPaths=/var/lib/rancher/k3s/server/tls/server-ca.crt
+BindReadOnlyPaths=/opt/vm37/tetra /run/tetragon
+BindPaths=/run/vetomesh /var/lib/vetomesh/node-observe
+ReadWritePaths=+/run/vetomesh +/var/lib/vetomesh/node-observe
+InaccessiblePaths=+/run/vetomesh/binding-approval +/run/vetomesh/binding-producer +/run/vetomesh/capability-producer
+ExecStart=/usr/bin/vetomesh node-runtime serve

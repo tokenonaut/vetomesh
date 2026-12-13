@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Preserve upstream bytes, including original whitespace.
+# Manifest verification checks these files instead of whitespace cleanup.
+/.agents/skills/** -text -whitespace
+/third_party/skills/** -text -whitespace

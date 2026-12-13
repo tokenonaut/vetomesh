@@ -1,0 +1,441 @@
+syntax = "proto3";
+package vetomesh.v1alpha1;
+option go_package = "github.com/tokenonaut/vetomesh/api/gen/vetomesh/v1alpha1;vetomeshv1alpha1";
+
+import "vetomesh/v1alpha1/options.proto";
+
+message Effect {
+  enum Value {
+    UNSPECIFIED = 0;
+    OBSERVE = 1;
+    DENY_OPERATION = 2;
+    DENY_PREREQUISITE = 3;
+    CONTAIN = 4;
+    REPLACE_CODE = 5;
+  }
+}
+
+message AdaptationScope {
+  enum Value {
+    UNSPECIFIED = 0;
+    NODE_RUNTIME = 1;
+    WORKLOAD_RECREATE = 2;
+    APPLICATION_CONFIG = 3;
+    APPLICATION_RUNTIME = 4;
+    HOST_KERNEL = 5;
+  }
+}
+
+message EvidenceMaturity {
+  enum Value {
+    UNSPECIFIED = 0;
+    DOCUMENTED_MECHANISM = 1;
+    PUBLIC_POC = 2;
+    VENDOR_DEMO = 3;
+    DESIGN_ONLY = 4;
+    UNKNOWN = 5;
+  }
+}
+
+message LocalValidation {
+  enum Value {
+    UNSPECIFIED = 0;
+    UNTESTED = 1;
+    PASSED = 2;
+    FAILED = 3;
+    NOT_APPLICABLE = 4;
+  }
+}
+
+message FactState {
+  enum Value {
+    UNSPECIFIED = 0;
+    KNOWN = 1;
+    UNKNOWN = 2;
+    NOT_APPLICABLE = 3;
+  }
+}
+
+message StringFact {
+  option (schema_definition) = "StringFact";
+  optional FactState.Value state = 1;
+  optional string value = 2 [(nullable) = true];
+  optional string reason = 3 [(nullable) = true, (max_length) = 8192];
+}
+
+message DigestFact {
+  option (schema_definition) = "DigestFact";
+  optional FactState.Value state = 1;
+  optional string value = 2 [(format) = "digest", (nullable) = true];
+  optional string reason = 3 [(nullable) = true, (max_length) = 8192];
+}
+
+message StringListFact {
+  option (schema_definition) = "StringListFact";
+  optional FactState.Value state = 1;
+  repeated string value = 2 [(nullable) = true];
+  optional string reason = 3 [(nullable) = true, (max_length) = 8192];
+}
+
+message CompatibilityTuple {
+  option (schema_definition) = "CompatibilityTuple";
+  optional StringFact architecture = 1;
+  optional StringFact kernel_release = 2;
+  optional StringFact kernel_build_id = 3;
+  optional DigestFact kernel_config_digest = 4;
+  optional DigestFact btf_digest = 5;
+  optional StringListFact active_lsm_chain = 6;
+  optional StringFact cgroup_version = 7;
+  optional StringFact container_runtime_name = 8;
+  optional StringFact container_runtime_version = 9;
+  optional StringFact kubernetes_version = 10;
+  optional StringFact backend_name = 11;
+  optional StringFact backend_version = 12;
+  optional StringFact adapter_version = 13;
+  optional DigestFact workload_image_digest = 14;
+  optional StringFact application_build_id = 15;
+  optional StringFact provider = 16;
+  optional StringFact provider_mode = 17;
+  optional StringFact node_os_image = 18;
+  optional StringFact cni_name = 19;
+  optional StringFact cni_version = 20;
+  optional StringFact cni_dataplane_mode = 21;
+  optional DigestFact backend_build_digest = 22;
+  optional DigestFact adapter_digest = 23;
+  optional StringFact startup_gate = 24;
+  optional StringListFact persistent_policy_capabilities = 25;
+}
+
+message BoundaryPhase {
+  enum Value {
+    UNSPECIFIED = 0;
+    BEFORE_PROTECTED_EFFECT = 1;
+    AFTER_PROTECTED_EFFECT = 2;
+    NOT_APPLICABLE = 3;
+    UNKNOWN = 4;
+  }
+}
+
+message Boundary {
+  option (schema_definition) = "Boundary";
+  optional BoundaryPhase.Value phase = 1;
+  optional string protected_effect = 2 [(min_length) = 12, (max_length) = 8192];
+  optional string mechanism = 3 [(min_length) = 12, (max_length) = 8192];
+  repeated string pre_boundary_side_effects = 4 [(min_length) = 1, (max_length) = 2048, (min_items) = 0, (max_items) = 128];
+  repeated string evidence_ids = 5 [(format) = "identifier", (min_items) = 0, (max_items) = 128];
+}
+
+message PredicateOperator {
+  enum Value {
+    UNSPECIFIED = 0;
+    EQUALS = 1;
+    IN_SET = 2;
+  }
+}
+
+message Predicate {
+  option (schema_definition) = "Predicate";
+  optional string field = 1;
+  optional PredicateOperator.Value operator = 2;
+  repeated string values = 3 [(min_length) = 1, (max_length) = 1024, (min_items) = 1, (max_items) = 64];
+}
+
+message LogicalIR {
+  option (schema_definition) = "LogicalIR";
+  optional string version = 1 [(constant) = "v1alpha1"];
+  optional Effect.Value effect = 2;
+  optional string operation = 3 [(max_length) = 128];
+  optional string target_binding = 4 [(constant) = "EXPLICIT_INSTANCE_BINDING"];
+  optional string predicate_combination = 5 [(constant) = "ALL"];
+  repeated Predicate predicates = 6 [(min_items) = 0, (max_items) = 32];
+  optional string description = 7 [(min_length) = 12, (max_length) = 8192];
+  optional Boundary boundary = 8;
+}
+
+message CoverageClaim {
+  enum Value {
+    UNSPECIFIED = 0;
+    OBSERVATION_ONLY = 1;
+    DECLARED_ROUTES_ONLY = 2;
+    ALL_APPLICABLE_ROUTES = 3;
+  }
+}
+
+message RouteRouteClass {
+  enum Value {
+    UNSPECIFIED = 0;
+    NEW_OPERATION = 1;
+    EXISTING_FILE_DESCRIPTOR = 2;
+    MMAP = 3;
+    IO_URING = 4;
+    SPLICE = 5;
+    KERNEL_INTERNAL = 6;
+    NEW_WORKLOAD_INSTANCE = 7;
+    APPLICATION_BYPASS = 8;
+    ALTERNATE_NAMESPACE = 9;
+    DECLARED_OTHER = 10;
+  }
+}
+
+message RouteAssessmentStatus {
+  enum Value {
+    UNSPECIFIED = 0;
+    COVERED = 1;
+    UNCOVERED = 2;
+    UNKNOWN = 3;
+    NOT_APPLICABLE = 4;
+  }
+}
+
+message RouteAssessment {
+  option (schema_definition) = "RouteAssessment";
+  optional RouteAssessmentStatus.Value status = 1;
+  optional string description = 2 [(min_length) = 12, (max_length) = 8192];
+  optional string mechanism = 3 [(min_length) = 12, (max_length) = 8192];
+  repeated string hook_ids = 4 [(format) = "identifier", (min_items) = 0, (max_items) = 128];
+  repeated string evidence_ids = 5 [(format) = "identifier", (min_items) = 0, (max_items) = 128];
+}
+
+message Route {
+  option (schema_definition) = "Route";
+  optional string id = 1 [(format) = "identifier"];
+  optional RouteRouteClass.Value route_class = 2;
+  optional RouteAssessment assessment = 3;
+}
+
+message Coverage {
+  option (schema_definition) = "Coverage";
+  optional CoverageClaim.Value claim = 1;
+  repeated Route routes = 2 [(min_items) = 1, (max_items) = 128];
+  optional RouteAssessment existing_file_descriptors = 3;
+  repeated string excluded_route_ids = 4 [(format) = "identifier", (min_items) = 0, (max_items) = 128];
+  repeated string limitations = 5 [(min_length) = 1, (max_length) = 2048, (min_items) = 0, (max_items) = 128];
+}
+
+message HookKind {
+  enum Value {
+    UNSPECIFIED = 0;
+    LSM = 1;
+    KPROBE = 2;
+    FENTRY = 3;
+    UPROBE = 4;
+    TC = 5;
+    XDP = 6;
+    APPLICATION_CALLBACK = 7;
+    WAF_REQUEST = 8;
+    SECCOMP_FILTER = 9;
+    LIVEPATCH_TRANSITION = 10;
+    RUNTIMECLASS_ADMISSION = 11;
+    AUDIT_EVENT = 12;
+  }
+}
+
+message HookAttachType {
+  enum Value {
+    UNSPECIFIED = 0;
+    BPF_LSM_MAC = 1;
+    BPF_LSM_CGROUP = 2;
+    KPROBE = 3;
+    FENTRY = 4;
+    UPROBE = 5;
+    TC = 6;
+    XDP = 7;
+    BACKEND_NATIVE = 8;
+    NOT_APPLICABLE = 9;
+  }
+}
+
+message HookHookReturnType {
+  enum Value {
+    UNSPECIFIED = 0;
+    INT_ERRNO = 1;
+    INT_BOOLEAN = 2;
+    VOID = 3;
+    BACKEND_DEFINED = 4;
+    UNKNOWN = 5;
+  }
+}
+
+message HookPhase {
+  enum Value {
+    UNSPECIFIED = 0;
+    BEFORE_PROTECTED_EFFECT = 1;
+    AFTER_PROTECTED_EFFECT = 2;
+    MIXED = 3;
+    NOT_APPLICABLE = 4;
+    UNKNOWN = 5;
+  }
+}
+
+message ReturnSemanticsConvention {
+  enum Value {
+    UNSPECIFIED = 0;
+    MAC_ERRNO = 1;
+    CGROUP_GRANT = 2;
+    VOID_AUDIT = 3;
+    BOOLEAN_HOOK = 4;
+    BACKEND_NATIVE = 5;
+    UNKNOWN = 6;
+  }
+}
+
+message ReturnSemantics {
+  option (schema_definition) = "ReturnSemantics";
+  optional ReturnSemanticsConvention.Value convention = 1;
+  optional string success_value = 2;
+  optional string denial_value = 3;
+  optional bool preserves_prior_deny = 4;
+  optional bool uses_set_retval = 5;
+  optional string composition = 6 [(min_length) = 12, (max_length) = 8192];
+}
+
+message Hook {
+  option (schema_definition) = "Hook";
+  optional string id = 1 [(format) = "identifier"];
+  optional HookKind.Value kind = 2;
+  optional HookAttachType.Value attach_type = 3;
+  optional string name = 4 [(min_length) = 1, (max_length) = 256];
+  optional string prototype = 5 [(min_length) = 1, (max_length) = 1024];
+  optional HookHookReturnType.Value hook_return_type = 6;
+  optional HookPhase.Value phase = 7;
+  optional bool can_deny = 8;
+  optional ReturnSemantics return_semantics = 9;
+  repeated string evidence_ids = 10 [(format) = "identifier", (min_items) = 0, (max_items) = 128];
+}
+
+message PrivilegesTrustTier {
+  enum Value {
+    UNSPECIFIED = 0;
+    T1_UNPRIVILEGED = 1;
+    T2_BROKER_ADAPTER = 2;
+    T3_PRIVILEGED_PROVIDER = 3;
+  }
+}
+
+message PrivilegesExecutionModel {
+  enum Value {
+    UNSPECIFIED = 0;
+    OUT_OF_PROCESS_GRPC = 1;
+    WASM = 2;
+    PRIVILEGED_BPF_ELF = 3;
+  }
+}
+
+message PrivilegesLinuxCapabilities {
+  enum Value {
+    UNSPECIFIED = 0;
+    CAP_BPF = 1;
+    CAP_PERFMON = 2;
+    CAP_NET_ADMIN = 3;
+    CAP_SYS_RESOURCE = 4;
+    CAP_SYS_ADMIN = 5;
+  }
+}
+
+message PrivilegesBrokerOperations {
+  enum Value {
+    UNSPECIFIED = 0;
+    READ_INVENTORY = 1;
+    FETCH_APPROVED_ARTIFACT = 2;
+    APPLY_TETRAGON_POLICY = 3;
+    APPLY_KUBEARMOR_POLICY = 4;
+    LOAD_APPROVED_BPF = 5;
+    READ_EVENT_STREAM = 6;
+    EXPORT_REDACTED_EVENTS = 7;
+    APPLY_WORKLOAD_TEMPLATE = 8;
+    APPLY_APPLICATION_CONFIG = 9;
+    APPLY_APPLICATION_INSTRUMENTATION = 10;
+    APPLY_APPROVED_LIVEPATCH = 11;
+    REQUEST_CONTAINMENT = 12;
+  }
+}
+
+message PrivilegesHostAccess {
+  enum Value {
+    UNSPECIFIED = 0;
+    NONE = 1;
+    READ_KERNEL_METADATA = 2;
+    BROKER_MANAGED_OBJECTS = 3;
+  }
+}
+
+message PrivilegesKubernetesOperationsScope {
+  enum Value {
+    UNSPECIFIED = 0;
+    BOUND_NAMESPACE = 1;
+    BOUND_OBJECT = 2;
+    CLUSTER_READ_ONLY = 3;
+  }
+}
+
+message PrivilegesKubernetesOperations {
+  optional string api_group = 1 [(min_length) = 0, (max_length) = 253];
+  optional string resource = 2;
+  repeated string verbs = 3 [(min_items) = 1, (max_items) = 7];
+  optional PrivilegesKubernetesOperationsScope.Value scope = 4;
+}
+
+message Privileges {
+  option (schema_definition) = "Privileges";
+  optional PrivilegesTrustTier.Value trust_tier = 1;
+  optional PrivilegesExecutionModel.Value execution_model = 2;
+  optional string permission_profile_ref = 3 [(format) = "identifier"];
+  repeated PrivilegesLinuxCapabilities.Value linux_capabilities = 4 [(min_items) = 0, (max_items) = 5];
+  repeated PrivilegesBrokerOperations.Value broker_operations = 5 [(min_items) = 0, (max_items) = 16];
+  optional PrivilegesHostAccess.Value host_access = 6;
+  optional string network_access = 7 [(constant) = "BROKER_ONLY"];
+  optional bool arbitrary_shell = 8;
+  optional bool arbitrary_host_paths = 9;
+  repeated PrivilegesKubernetesOperations kubernetes_operations = 10 [(min_items) = 0, (max_items) = 32];
+}
+
+message Budgets {
+  option (schema_definition) = "Budgets";
+  optional uint32 max_programs = 1 [(max_value) = 4096];
+  optional uint32 max_links = 2 [(max_value) = 65536];
+  optional uint32 max_maps = 3 [(max_value) = 4096];
+  optional uint64 max_map_bytes = 4 [(max_value) = 9007199254740991];
+  optional uint64 max_pinned_bytes = 5 [(max_value) = 9007199254740991];
+  optional uint64 max_events_per_second = 6 [(max_value) = 9007199254740991];
+  optional uint32 max_event_bytes = 7 [(min_value) = 1, (max_value) = 1048576];
+  optional uint64 max_queue_bytes = 8 [(max_value) = 9007199254740991];
+  optional uint64 max_plugin_memory_bytes = 9 [(max_value) = 9007199254740991];
+  optional uint32 max_plugin_cpu_milli = 10 [(max_value) = 64000];
+  optional uint64 max_decision_latency_micros = 11 [(max_value) = 9007199254740991];
+  optional string on_exceeded = 12 [(constant) = "REJECT_OR_STOP_NEW_ACTIVATIONS_WITH_STATUS"];
+}
+
+message LeaseOnExpiry {
+  enum Value {
+    UNSPECIFIED = 0;
+    KEEP_LAST_VERIFIED_WITH_EXPIRED_STATUS = 1;
+    REQUEST_PREAUTHORIZED_CONTAINMENT = 2;
+    UNLOAD_OWNED_POLICY_WITH_UNPROTECTED_STATUS = 3;
+  }
+}
+
+message Lease {
+  option (schema_definition) = "Lease";
+  optional uint32 duration_ms = 1 [(min_value) = 1, (max_value) = 604800000];
+  optional uint32 renewal_grace_ms = 2 [(max_value) = 3600000];
+  optional string clock = 3 [(constant) = "NODE_LOCAL_MONOTONIC"];
+  optional string renewal_authority = 4 [(constant) = "NEW_AUTHORIZED_INTENT"];
+  optional LeaseOnExpiry.Value on_expiry = 5;
+}
+
+message OfflineActionOnControllerLoss {
+  enum Value {
+    UNSPECIFIED = 0;
+    KEEP_LAST_VERIFIED_UNTIL_LEASE = 1;
+    REQUEST_PREAUTHORIZED_CONTAINMENT = 2;
+    UNLOAD_OWNED_POLICY_WITH_UNPROTECTED_STATUS = 3;
+  }
+}
+
+message OfflineAction {
+  option (schema_definition) = "OfflineAction";
+  optional string on_collector_loss = 1 [(constant) = "CONTINUE_LOCAL_WITH_BOUNDED_BUFFER"];
+  optional OfflineActionOnControllerLoss.Value on_controller_loss = 2;
+  optional string on_hook_absent = 3 [(constant) = "REPORT_UNSUPPORTED"];
+  optional string on_handle_lost = 4 [(constant) = "REPORT_COVERAGE_MISMATCH"];
+}

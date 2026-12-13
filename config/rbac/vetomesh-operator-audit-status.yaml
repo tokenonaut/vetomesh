@@ -1,0 +1,10 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-observe-audit-status
+  namespace: apps
+rules:
+  - apiGroups: ["vetomesh.security.example"]
+    resources: ["mitigationdeployments/status"]
+    resourceNames: ["audit"]
+    verbs: ["patch"]

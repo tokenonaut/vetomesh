@@ -1,0 +1,917 @@
+{
+  "specVersion": "0.1.0",
+  "generatedAt": "2026-12-03",
+  "status": "DESIGN_ONLY",
+  "description": "Research traceability catalog, not an activation manifest or tested policy library.",
+  "localTestsExecuted": false,
+  "exploitCodeIncluded": false,
+  "cases": [
+    {
+      "caseId": "CASE-01",
+      "name": "Dirty Pipe",
+      "cveIds": [
+        "CVE-2022-0847"
+      ],
+      "family": "KERNEL_PAGE_CACHE",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.livepatch"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Pipe and page-cache prerequisite control",
+      "protectedBoundary": "A validated denial boundary must precede the protected page-cache change.",
+      "preconditions": [
+        "Confirm the affected build, prerequisite coverage, and a suitable enforcement boundary."
+      ],
+      "residualRisks": [
+        "A write restriction alone does not establish protection; open handles and alternate runtime paths require qualification."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "On compatible prepared nodes a runtime guard may be restart-free; replacing kernel code has a separate lifecycle."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify protected state and ordinary zero-copy workloads using synthetic fixtures."
+      ],
+      "sourceIds": [
+        "C01",
+        "S01",
+        "S02"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-02",
+      "name": "Dirty COW",
+      "cveIds": [
+        "CVE-2016-5195"
+      ],
+      "family": "KERNEL_COW_RACE",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.kubearmor",
+        "vetomesh.adapter.livepatch"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Copy-on-write prerequisite control",
+      "protectedBoundary": "A validated denial boundary must precede protected memory or file changes.",
+      "preconditions": [
+        "Verify the exact kernel build and applicability of the proposed control."
+      ],
+      "residualRisks": [
+        "A single path rule does not repair the race; inherited handles and compatibility surfaces remain in scope."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Compatible runtime restrictions may be restart-free; permanent kernel repair must be qualified separately."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify unchanged protected state and allowed debugger and diagnostic workloads."
+      ],
+      "sourceIds": [
+        "C02",
+        "S12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-03",
+      "name": "Log4Shell",
+      "cveIds": [
+        "CVE-2021-44228"
+      ],
+      "family": "APPLICATION_RCE",
+      "proposedPlugins": [
+        "vetomesh.adapter.application",
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.cilium"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Application guard with independent containment",
+      "protectedBoundary": "A prevention claim requires a validated application-side check before the hazardous lookup.",
+      "preconditions": [
+        "Identify the builds and configuration actually loaded by the application."
+      ],
+      "residualRisks": [
+        "Process and network containment do not establish prevention inside the application; WAF coverage is not comprehensive proof."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Containment may be restart-free; a library replacement or startup agent can require workload recreation."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify legitimate application behavior and distinguish existing processes from new instances."
+      ],
+      "sourceIds": [
+        "C03",
+        "S06"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-04",
+      "name": "runC overwrite",
+      "cveIds": [
+        "CVE-2019-5736"
+      ],
+      "family": "CONTAINER_ESCAPE",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.kubearmor"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_OPERATION",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Host runtime object protection",
+      "protectedBoundary": "Denial must precede modification of the identified host runtime object.",
+      "preconditions": [
+        "Verify host object identity, runtime process identity, and lifecycle."
+      ],
+      "residualRisks": [
+        "A pathname alone does not guarantee identity, and this policy does not cover unrelated escapes."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "A scoped object policy may be restart-free; verify lifecycle when replacing the container runtime."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Use synthetic objects and verify ordinary container start and administration."
+      ],
+      "sourceIds": [
+        "C04",
+        "S12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-05",
+      "name": "runC leaked descriptors",
+      "cveIds": [
+        "CVE-2024-21626"
+      ],
+      "family": "CONTAINER_ESCAPE",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.admission",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Runtime and host-object access controls",
+      "protectedBoundary": "Verify denial for the individually scoped runtime operation before protected access occurs.",
+      "preconditions": [
+        "Assess each vendor advisory variant independently."
+      ],
+      "residualRisks": [
+        "There is no universal configuration workaround; existing runtime state and ongoing sessions require independent qualification."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Some controls act at runtime; independently confirm replacement of affected runtime processes and handling of existing state."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Check each variant with non-operational fixtures and verify ordinary runtime functionality."
+      ],
+      "sourceIds": [
+        "C04"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-06",
+      "name": "Leaky Vessels: cache mount race",
+      "cveIds": [
+        "CVE-2024-23651"
+      ],
+      "family": "BUILDKIT",
+      "proposedPlugins": [
+        "vetomesh.adapter.admission",
+        "vetomesh.adapter.tetragon",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Limit untrusted shared builds",
+      "protectedBoundary": "This design has not identified a proven runtime denial boundary.",
+      "preconditions": [
+        "Select a BuildKit profile and establish applicability from the vendor advisory."
+      ],
+      "residualRisks": [
+        "A runtime policy for another component does not fix a BuildKit race."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Admission restrictions and maintenance of existing build workers are separate lifecycle decisions."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify protected state and legitimate concurrent builds with synthetic inputs."
+      ],
+      "sourceIds": [
+        "C05"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-07",
+      "name": "Leaky Vessels: host file removal",
+      "cveIds": [
+        "CVE-2024-23652"
+      ],
+      "family": "BUILDKIT",
+      "proposedPlugins": [
+        "vetomesh.adapter.admission",
+        "vetomesh.adapter.tetragon",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_OPERATION",
+        "DENY_PREREQUISITE"
+      ],
+      "proposedMechanism": "Protect selected builder host objects",
+      "protectedBoundary": "Denial must precede deletion of the protected object.",
+      "preconditions": [
+        "Verify reliable host-object identity at the proposed control point."
+      ],
+      "residualRisks": [
+        "Broad denials can disrupt normal builder cleanup; namespace names are not host identities."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "A compatible scoped runtime guard may be restart-free; a repaired builder requires independent loaded-build confirmation."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify synthetic protected objects and preserve ordinary mount and builder cleanup."
+      ],
+      "sourceIds": [
+        "C05",
+        "S12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-08",
+      "name": "Leaky Vessels: privilege entitlement",
+      "cveIds": [
+        "CVE-2024-23653"
+      ],
+      "family": "BUILDKIT",
+      "proposedPlugins": [
+        "vetomesh.adapter.application",
+        "vetomesh.adapter.admission",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Restrict privileged build functionality",
+      "protectedBoundary": "Denial must precede the specific privileged operation under qualification.",
+      "preconditions": [
+        "Verify the relevant BuildKit authorization decision."
+      ],
+      "residualRisks": [
+        "Observing a capability or operation does not prove prevention of an entitlement flaw."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Qualify policy changes separately from replacement of affected build services."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Exercise allowed entitlements and verify authorization with inert privileged-operation substitutes."
+      ],
+      "sourceIds": [
+        "C05"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-09",
+      "name": "nf_tables family",
+      "cveIds": [],
+      "family": "FAMILY_PROFILE_ONLY",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.admission",
+        "vetomesh.adapter.runtimeprofile"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Reduce unnecessary netfilter exposure",
+      "protectedBoundary": "No family-wide denial boundary is established.",
+      "preconditions": [
+        "Select and assess one specific CVE before any coverage claim."
+      ],
+      "residualRisks": [
+        "Prerequisites differ across the family; one capability or namespace policy is not proof."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Restart requirements depend on the exact CVE, component, and supported control."
+      },
+      "sourceMaturity": "UNKNOWN",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify necessary networking and management behavior in the supported profile."
+      ],
+      "sourceIds": [
+        "S02",
+        "S12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-10",
+      "name": "io_uring family",
+      "cveIds": [],
+      "family": "FAMILY_PROFILE_ONLY",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.admission",
+        "vetomesh.adapter.runtimeprofile"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Qualify asynchronous I/O controls by profile",
+      "protectedBoundary": "No family-wide denial boundary is established.",
+      "preconditions": [
+        "Select a specific CVE and account for both new and pre-existing asynchronous state."
+      ],
+      "residualRisks": [
+        "Disabling new resources does not establish treatment of existing resources; a synchronous rule does not prove asynchronous coverage."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Controls over existing and new resources can have different lifecycles; require explicit qualification."
+      },
+      "sourceMaturity": "DOCUMENTED_MECHANISM",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify normal asynchronous I/O, existing resource state, and attribution with benign fixtures."
+      ],
+      "sourceIds": [
+        "S10",
+        "S02"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-11",
+      "name": "OverlayFS",
+      "cveIds": [
+        "CVE-2023-0386"
+      ],
+      "family": "FILESYSTEM_PRIVILEGE",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.kubearmor",
+        "vetomesh.adapter.admission"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Qualify filesystem and namespace controls",
+      "protectedBoundary": "Denial must precede the selected prerequisite where a supported boundary exists.",
+      "preconditions": [
+        "Identify the affected vendor build and existing filesystem and namespace state."
+      ],
+      "residualRisks": [
+        "New-operation controls do not remediate existing state, and disabling functionality can break container storage."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "The proposed control and remediation of existing filesystem state have separate lifecycles."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Validate safe filesystem fixtures and ordinary storage operations."
+      ],
+      "sourceIds": [
+        "C06",
+        "S12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-12",
+      "name": "Copy Fail",
+      "cveIds": [
+        "CVE-2026-31431"
+      ],
+      "family": "KERNEL_CRYPTO",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.admission",
+        "vetomesh.adapter.livepatch"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Qualify workload cryptographic access restrictions",
+      "protectedBoundary": "Denial must precede the affected operation in the selected profile.",
+      "preconditions": [
+        "Identify the build and actual workload requirements; account for already held resources."
+      ],
+      "residualRisks": [
+        "Restricting new resources does not establish control over existing resources; hook support varies."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "A compatible runtime restriction can be restart-free; permanent kernel remediation is a separate lifecycle."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify protected state and legitimate cryptographic behavior using inert fixtures."
+      ],
+      "sourceIds": [
+        "C09",
+        "S01",
+        "S02"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-13",
+      "name": "Looney Tunables",
+      "cveIds": [
+        "CVE-2023-4911"
+      ],
+      "family": "DYNAMIC_LOADER",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.application",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Protect the selected privileged program boundary",
+      "protectedBoundary": "Denial must precede affected loader processing.",
+      "preconditions": [
+        "Identify actual loader builds and authorized privileged programs."
+      ],
+      "residualRisks": [
+        "Incomplete or unstable input is insufficient for semantic filtering; broad denial can break administration."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Qualify runtime policy and replacement of the actual loader separately."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify safe boundary behavior and permitted privileged execution."
+      ],
+      "sourceIds": [
+        "C07",
+        "S02"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-14",
+      "name": "XZ backdoor",
+      "cveIds": [
+        "CVE-2024-3094"
+      ],
+      "family": "SUPPLY_CHAIN",
+      "proposedPlugins": [
+        "vetomesh.adapter.admission",
+        "vetomesh.adapter.tetragon",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Identify and retire affected artifacts",
+      "protectedBoundary": "Denial applies to the validated introduction of a specific affected artifact.",
+      "preconditions": [
+        "Use artifact provenance or immutable build identity."
+      ],
+      "residualRisks": [
+        "Blocking new use is not evidence that existing affected processes have been replaced."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Confirm retirement of loaded affected artifacts; replacing files alone is insufficient."
+      },
+      "sourceMaturity": "DESIGN_ONLY",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify installed versus loaded builds and retirement of affected instances."
+      ],
+      "sourceIds": [
+        "C08"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-15",
+      "name": "PHP2Shell: OOM corruption",
+      "cveIds": [
+        "CVE-2026-109618"
+      ],
+      "family": "APPLICATION_MEMORY",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.application",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "CONTAIN",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Separate worker containment from an application fix",
+      "protectedBoundary": "Containment does not have a pre-corruption prevention claim.",
+      "preconditions": [
+        "Identify the PHP build, SAPI, extensions, and worker configuration."
+      ],
+      "residualRisks": [
+        "Process termination and resource limits do not establish that the internal flaw is fixed."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Runtime containment may be restart-free; application changes require qualification of existing PHP workers."
+      },
+      "sourceMaturity": "VENDOR_DEMO",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify ordinary worker operation and scoped file and network invariants with safe fixtures."
+      ],
+      "sourceIds": [
+        "C10",
+        "C12",
+        "S11"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-16",
+      "name": "PHP2Shell: stale state",
+      "cveIds": [
+        "CVE-2026-109619"
+      ],
+      "family": "APPLICATION_LIFECYCLE",
+      "proposedPlugins": [
+        "vetomesh.adapter.application",
+        "vetomesh.adapter.tetragon",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Assess worker-state mitigations by application profile",
+      "protectedBoundary": "Only the individually validated application invariant is within scope.",
+      "preconditions": [
+        "Identify SAPI, worker lifecycle, loaded extensions, and relevant vendor advisories."
+      ],
+      "residualRisks": [
+        "One setting is not proof of complete coverage; a later advisory may change applicability."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Configuration and worker reuse determine whether old worker instances must be retired."
+      },
+      "sourceMaturity": "VENDOR_DEMO",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify ordinary request handling and worker replacement; qualify different SAPI profiles separately."
+      ],
+      "sourceIds": [
+        "C11",
+        "S11",
+        "C12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-17",
+      "name": "Java4Shell / Shirudo demo",
+      "cveIds": [],
+      "family": "APPLICATION_DEMO",
+      "proposedPlugins": [
+        "vetomesh.adapter.shirudo",
+        "vetomesh.adapter.application"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Evaluate the experimental Java application guard independently",
+      "protectedBoundary": "Only a proven check in the exact application variant is within scope.",
+      "preconditions": [
+        "Verify the agent, transformed application component, and actual target process."
+      ],
+      "residualRisks": [
+        "A demonstration does not establish general eBPF or Java protection; load-time and live treatment differ."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Load-time and live application changes are distinct and require independent lifecycle evidence."
+      },
+      "sourceMaturity": "VENDOR_DEMO",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify ordinary JVM lifecycle and rollback in the supported experimental environment."
+      ],
+      "sourceIds": [
+        "C13",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CASE-18",
+      "name": "Tetragon management API",
+      "cveIds": [
+        "CVE-2026-65960"
+      ],
+      "family": "SECURITY_AGENT",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "DENY_OPERATION",
+        "DENY_PREREQUISITE"
+      ],
+      "proposedMechanism": "Restrict the Tetragon management interface",
+      "protectedBoundary": "Denial must precede a newly attempted unauthorized administration connection.",
+      "preconditions": [
+        "Verify listener configuration and availability of the authorized management path."
+      ],
+      "residualRisks": [
+        "New-connection restrictions do not prove existing sessions are handled."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Qualify management-path changes, existing sessions, and any service restart separately."
+      },
+      "sourceMaturity": "DOCUMENTED_MECHANISM",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify authorized access, existing sessions, management health, and rollback."
+      ],
+      "sourceIds": [
+        "S14",
+        "S17"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CLASS-01",
+      "name": "Arbitrary kernel memory corruption",
+      "cveIds": [],
+      "family": "UNBOUNDED_CLASS",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.livepatch",
+        "vetomesh.adapter.runtimeprofile"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN",
+        "REPLACE_CODE"
+      ],
+      "proposedMechanism": "Require an independently validated boundary for a specific kernel defect",
+      "protectedBoundary": "No universal boundary is established.",
+      "preconditions": [
+        "Select one specific defect and a safe prior enforcement boundary."
+      ],
+      "residualRisks": [
+        "The affected behavior may occur before a runtime control can observe it."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Restart depends on the independently verified mitigation of the specific defect."
+      },
+      "sourceMaturity": "UNKNOWN",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify a synthetic pre-change invariant for the supported profile; otherwise return UNSUPPORTED."
+      ],
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S12"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CLASS-02",
+      "name": "Races and logical errors without a unique syscall",
+      "cveIds": [],
+      "family": "UNBOUNDED_CLASS",
+      "proposedPlugins": [
+        "vetomesh.adapter.tetragon",
+        "vetomesh.adapter.application"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Require a stable kernel or application invariant",
+      "protectedBoundary": "A boundary depends on a specific state transition.",
+      "preconditions": [
+        "The checked state must match the state the operation uses."
+      ],
+      "residualRisks": [
+        "Concurrency, state aliases, and incomplete observation invalidate broad claims."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Restart and lifecycle depend on the proven state transition and prevention boundary."
+      },
+      "sourceMaturity": "UNKNOWN",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify concurrent benign cases and explicit incomplete observations."
+      ],
+      "sourceIds": [
+        "S02"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CLASS-03",
+      "name": "Side channels",
+      "cveIds": [],
+      "family": "UNBOUNDED_CLASS",
+      "proposedPlugins": [
+        "vetomesh.adapter.runtimeprofile",
+        "vetomesh.responder.remediation"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "DENY_PREREQUISITE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Qualify isolation against a specific side-channel model",
+      "protectedBoundary": "No general eBPF denial boundary is established.",
+      "preconditions": [
+        "Define the channel, threat model, and measurable leakage criterion."
+      ],
+      "residualRisks": [
+        "A structural rule may not observe the channel; hardware or firmware remediation can be necessary."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "Isolation, hardware, or firmware changes each have their own lifecycle."
+      },
+      "sourceMaturity": "UNKNOWN",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Measure only the declared leakage criterion for the supported profile."
+      ],
+      "sourceIds": [
+        "R0"
+      ],
+      "accessedAt": "2026-12-03"
+    },
+    {
+      "caseId": "CLASS-04",
+      "name": "Kernel compromise and eBPF rootkits",
+      "cveIds": [],
+      "family": "TRUST_BOUNDARY",
+      "proposedPlugins": [
+        "vetomesh.responder.remediation",
+        "vetomesh.adapter.shirudo"
+      ],
+      "candidateEffects": [
+        "OBSERVE",
+        "CONTAIN"
+      ],
+      "proposedMechanism": "Use external incident response for a compromised node",
+      "protectedBoundary": "An ordinary in-node agent does not provide an independent guarantee against a compromised kernel.",
+      "preconditions": [
+        "External management and recovery authorities must remain trusted."
+      ],
+      "residualRisks": [
+        "Local telemetry and state cannot establish restored trust; hardware-backed attestation has a separate threat model."
+      ],
+      "restartAssessment": {
+        "state": "VARIANT_DEPENDENT",
+        "description": "External recovery can require replacing the node and restoring services on a trusted instance."
+      },
+      "sourceMaturity": "UNKNOWN",
+      "proposalMaturity": "DESIGN_ONLY",
+      "localValidation": "UNTESTED",
+      "protectionClaim": "NOT_ESTABLISHED",
+      "requiredValidation": [
+        "Verify external isolation, heartbeat loss handling, and replacement with a trusted node."
+      ],
+      "sourceIds": [
+        "R0",
+        "S04",
+        "S05"
+      ],
+      "accessedAt": "2026-12-03"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[Unit]
+Description=VetoMesh enrolled worker binding measurement
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+TemporaryFileSystem=/run:ro,nosuid,nodev,noexec,mode=0755
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+User=vm-bind-probe
+Group=vm-bind-probe
+CapabilityBoundingSet=
+BindReadOnlyPaths=-/etc/resolv.conf
+BindReadOnlyPaths=/etc/vetomesh-roles/worker-binding:/etc/vetomesh
+BindReadOnlyPaths=/run/vetomesh-cri-read/binding
+BindPaths=/run/vetomesh/binding-producer
+ReadWritePaths=+/run/vetomesh/binding-producer
+ExecStart=/usr/bin/vetomesh node-runtime binding-source-serve

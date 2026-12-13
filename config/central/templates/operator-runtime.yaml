@@ -1,0 +1,55 @@
+{{- if and .Values.operator.enabled .Values.operator.runtime.enabled }}
+{{- $namespace := .Release.Namespace }}
+{{- $workload := .Values.operator.workloadNamespace }}
+{{- $release := .Release.Name }}
+{{- range $reader := list (dict "resource" "pods" "account" "pod-reader" "kind" "Role" "namespace" $workload) (dict "resource" "nodes" "account" "node-reader" "kind" "ClusterRole") }}
+{{- $account := printf "%s-%s" $release $reader.account }}
+{{- $role := printf "%s.%s" $account $namespace }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $account }}
+  namespace: {{ $namespace }}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: {{ $reader.kind }}
+metadata:
+  name: {{ $role }}
+  {{- with $reader.namespace }}
+  namespace: {{ . | quote }}
+  {{- end }}
+rules:
+  - apiGroups: [""]
+    resources: [{{ $reader.resource | quote }}]
+    verbs: ["list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: {{ $reader.kind }}Binding
+metadata:
+  name: {{ $role }}
+  {{- with $reader.namespace }}
+  namespace: {{ . | quote }}
+  {{- end }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: {{ $reader.kind }}
+  name: {{ $role }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $account }}
+    namespace: {{ $namespace }}
+---
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $release }}-runtime
+  namespace: {{ $namespace }}
+spec:
+  ports:
+    - name: runtime
+      port: 9443
+      targetPort: runtime
+  selector: {{- include "central.labels" (dict "Release" .Release "component" "operator") | nindent 4 }}
+{{- end }}

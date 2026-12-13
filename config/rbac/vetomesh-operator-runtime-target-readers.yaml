@@ -1,0 +1,20 @@
+# Bind these roles to separate read-only service accounts.
+# Replace apps with the namespace of the administrator-enrolled workload.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-runtime-pod-reader
+  namespace: apps
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vetomesh-operator-runtime-node-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["list", "watch"]

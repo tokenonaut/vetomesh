@@ -1,0 +1,91 @@
+{{- if .Values.catalog.enabled }}
+{{- $c := .Values.catalog }}
+{{- $name := printf "%s-catalog" .Release.Name }}
+{{- $labels := include "central.labels" (dict "Release" .Release "component" "catalog") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- $labels | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "central.podSecurity" . | nindent 8 }}
+      containers:
+        - name: catalog
+          image: {{ include "central.image" $c.image }}
+          args:
+            - -postgres
+            - -release-evidence
+            - -channel-policy=/identity/channel-policy.json
+            - -listen=:8443
+            - -tls-cert=/identity/tls.crt
+            - -tls-key=/identity/tls.key
+          env:
+            - name: VETOMESH_CATALOG_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "catalog.databaseSecret is required" $c.databaseSecret | quote }}
+                  key: dsn
+          ports:
+            - name: https
+              containerPort: 8443
+          readinessProbe:
+            httpGet:
+              scheme: HTTPS
+              path: /v1/releases?limit=1
+              port: https
+            periodSeconds: 5
+            timeoutSeconds: 3
+          securityContext: {{- include "central.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: identity
+              mountPath: /identity
+              readOnly: true
+            - name: database
+              mountPath: /database
+              readOnly: true
+      volumes:
+        - name: identity
+          projected:
+            defaultMode: 0444
+            sources:
+              - secret:
+                  name: {{ required "catalog.identitySecret is required" $c.identitySecret | quote }}
+                  items:
+                    - key: tls.crt
+                      path: tls.crt
+                    - key: tls.key
+                      path: tls.key
+              - secret:
+                  name: {{ required "catalog.channelPolicySecret is required" $c.channelPolicySecret | quote }}
+                  items:
+                    - key: channel-policy.json
+                      path: channel-policy.json
+        - name: database
+          secret:
+            secretName: {{ $c.databaseSecret | quote }}
+            defaultMode: 0444
+            items:
+              - key: ca.crt
+                path: ca.crt
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  ports:
+    - name: https
+      port: 8443
+      targetPort: https
+  selector: {{- $labels | nindent 4 }}
+{{- end }}

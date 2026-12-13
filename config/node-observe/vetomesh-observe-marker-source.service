@@ -1,0 +1,40 @@
+[Unit]
+Description=VetoMesh independently enrolled vm34 default-sensor marker source
+ConditionHost=vm34-node
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+BindReadOnlyPaths=-/etc/resolv.conf
+Restart=on-failure
+RestartSec=5s
+User=root
+Group=root
+CapabilityBoundingSet=
+BindReadOnlyPaths=/etc/vetomesh-roles/marker-source:/etc/vetomesh
+BindReadOnlyPaths=/usr/local/bin/k3s
+BindReadOnlyPaths=/opt/vetomesh/k3s-data:/var/lib/rancher/k3s/data
+BindReadOnlyPaths=/run/vetomesh-cri-read/marker:/run/k3s/containerd
+BindReadOnlyPaths=/var/log/vetomesh-marker /var/lib/vetomesh/marker-capture
+BindPaths=/var/lib/vetomesh/marker-cursor /var/lib/vetomesh/marker-spool
+ReadWritePaths=+/var/lib/vetomesh/marker-cursor +/var/lib/vetomesh/marker-spool
+ExecStart=/usr/bin/vetomesh-node-source run --config /etc/vetomesh/node-source.json
+
+[Install]
+WantedBy=multi-user.target

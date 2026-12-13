@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 438" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title>Control plane, node runtime and telemetry</title>
+<defs>
+  <linearGradient id="top" x2=".95" y2=".38">
+    <stop stop-color="#f8fffc"/><stop offset="1" stop-color="#b6f1e2"/>
+  </linearGradient>
+  <linearGradient id="base" x2="1" y2="1">
+    <stop stop-color="#1b6264"/><stop offset="1" stop-color="#0d3439"/>
+  </linearGradient>
+  <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+    <path d="M0 12 24 0 48 12 24 24Z" stroke="#419387" stroke-width=".7" opacity=".46"/>
+  </pattern>
+  <path id="tile" d="M-183-4 -9-91Q0-95 9-91L183-4Q191 0 183 4L9 91Q0 95-9 91L-183 4Q-191 0-183-4Z"/>
+  <path id="edge" d="M-187 0v12q0 2 4 4L-9 103q9 4 18 0l174-87q4-2 4-4V0L0 92Z"/>
+  <g id="cube" stroke="#106b61" stroke-width="1.4">
+    <path fill="#11ae93" d="M0 10 23-1v-24L0-14Z"/>
+    <path fill="#057c70" d="M0 10-23-1v-24L0-14Z"/>
+    <path fill="#edfff8" d="m0-14 23-11L0-36-23-25Z"/>
+    <path d="m5 1 11-5" stroke="#a9fee3" stroke-width="2"/>
+  </g>
+  <g id="pad"><path d="M0 19 38 0 0-19-38 0Z" fill="#fff" stroke="#15aa8c"/><use href="#cube"/></g>
+  <g id="port" stroke="#0f776b" stroke-width="1.3"><ellipse rx="9" ry="5" fill="#fff"/><ellipse rx="4" ry="2" fill="#0b796d"/></g>
+</defs>
+<g transform="translate(225 114)">
+  <g stroke="#77a89d" stroke-dasharray="3 5">
+    <path d="M0-110v424M-217-17 215 199M-217 187 215-29M-214 106 174 300M-172 300 210 109"/>
+  </g>
+  <use href="#tile" y="221" fill="#164b49" opacity=".09"/>
+  <g transform="translate(0 195)" stroke="#123b3e" stroke-width="1.5">
+    <use href="#edge" fill="#092b2f"/>
+    <use href="#tile" fill="url(#base)"/>
+    <use href="#tile" fill="url(#grid)"/>
+    <g stroke="#5bdebc" stroke-width="2">
+      <path d="M-140 1-37 52 0 34 36 52 126 7M-109-8-30 31 10 11 45 29 109-3"/>
+      <path d="m-90-12 60 30 40-20 35 17 45-22"/>
+    </g>
+    <g fill="#c6ffeb" stroke="#c6ffeb"><ellipse cx="-37" cy="52" rx="5" ry="2.5"/><ellipse cx="36" cy="52" rx="5" ry="2.5"/><ellipse cx="10" cy="11" rx="5" ry="2.5"/></g>
+    <path d="m-167 17 31 15m5 2 8 4" stroke="#10ddac" stroke-width="3"/>
+  </g>
+  <path d="M-149 2v188M149 2v188M0 70v200" stroke="#068676" stroke-dasharray="3 5" stroke-width="1.6"/>
+  <g transform="translate(0 99)" stroke="#087466" stroke-width="1.6">
+    <use href="#edge" fill="#0d9280"/>
+    <use href="#tile" fill="#68debd"/>
+    <use href="#tile" fill="url(#grid)"/>
+    <path stroke="white" stroke-width="2" d="M-148 0-70 39-30 19 6 37 45 18 79 35 149 0M-140-14-70 21 0-14 70 21 126-7"/>
+    <use href="#port" x="-148"/><use href="#port" x="149"/><use href="#port" y="72"/>
+    <use href="#cube" x="-72" y="41"/><use href="#cube" y="43"/><use href="#cube" x="72" y="41"/>
+  </g>
+  <g stroke="#197468" stroke-width="1.5">
+    <use href="#edge" fill="#88d5c1"/>
+    <use href="#tile" fill="url(#top)"/>
+    <use href="#tile" fill="url(#grid)"/>
+    <path d="M-96 0 0-48 96 0 0 48ZM-96 0H96M0-48v96" stroke="#048c75" stroke-width="2.5"/>
+    <use href="#port" x="-148"/><use href="#port" x="149"/><use href="#port" y="72"/>
+    <use href="#pad" y="-48"/><use href="#pad" x="-96"/><use href="#pad" x="96"/><use href="#pad" y="48"/>
+    <use href="#cube" transform="translate(0 -5) scale(1.34)"/>
+    <path d="m-14-39 14 7 14-7-6-3-8 4-8-4Z" fill="#008978" stroke="none"/>
+  </g>
+</g>
+<g stroke="#39897b" stroke-width="1.2">
+  <path d="M372 90 417 60h32M407 213l23-21h19M407 309l23 22h19"/>
+  <g fill="#008471" stroke="#fff"><circle cx="372" cy="90" r="4"/><circle cx="407" cy="213" r="4"/><circle cx="407" cy="309" r="4"/></g>
+</g>
+<g fill="#285551" font-family="monospace" font-size="12" font-weight="bold">
+  <text x="456" y="64">Control plane</text><text x="456" y="196">Node runtime</text><text x="456" y="335">Telemetry</text>
+</g>
+</svg>

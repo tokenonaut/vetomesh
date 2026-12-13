@@ -1,0 +1,8 @@
+# Use on top of example-values.yaml. Build and pin the operator image from a
+# revision with guarded reconcile-bindings and Kubernetes credential support.
+operator:
+  runtime:
+    enabled: true
+    identitySecret: operator-runtime-v1
+    podTokenSecret: operator-pod-reader-token
+    nodeTokenSecret: operator-node-reader-token

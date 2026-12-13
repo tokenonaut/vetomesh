@@ -1,0 +1,140 @@
+{{- if .Values.collector.enabled }}
+{{- $c := .Values.collector }}
+{{- $name := printf "%s-collector" .Release.Name }}
+{{- $labels := include "central.labels" (dict "Release" .Release "component" "collector") }}
+{{- $selector := $labels }}
+{{- $claim := required "collector.eventStoreClaim is required" $c.eventStoreClaim }}
+{{- $id := required "collector.destinationID is required" $c.destinationID }}
+{{- $readerSecret := "" }}
+{{- if hasKey $c "receiptReadersSecret" }}
+{{- $readerSecret = $c.receiptReadersSecret }}
+{{- if not (kindIs "string" $readerSecret) }}
+{{- fail "collector.receiptReadersSecret must be a string" }}
+{{- end }}
+{{- end }}
+{{- if $readerSecret }}
+{{- if or (gt (len $readerSecret) 253) (not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$" $readerSecret)) }}
+{{- fail "collector.receiptReadersSecret must be a Kubernetes Secret name" }}
+{{- end }}
+{{- if eq $readerSecret (toString $c.identitySecret) }}
+{{- fail "collector.receiptReadersSecret must be distinct from collector.identitySecret" }}
+{{- end }}
+{{- end }}
+{{- $format := "files" }}
+{{- if hasKey $c "storageFormat" }}
+{{- $format = $c.storageFormat }}
+{{- end }}
+{{- if not (has $format (list "files" "compact")) }}
+{{- fail "collector.storageFormat must be files or compact" }}
+{{- end }}
+{{- if not (kindIs "bool" $c.compactReexport) }}
+{{- fail "collector.compactReexport must be a boolean" }}
+{{- end }}
+{{- if and $c.compactReexport (ne $format "compact") }}
+{{- fail "collector.compactReexport requires compact storage" }}
+{{- end }}
+{{- $records := "" }}
+{{- $bytes := "" }}
+{{- if eq $format "compact" }}
+{{- $records = toJson $c.compactMaxRecords }}
+{{- $bytes = toJson $c.compactMaxBytes }}
+{{- if or (not (regexMatch "^[1-9][0-9]{0,6}$" $records)) (gt (int64 $records) 4194304) }}
+{{- fail "collector.compactMaxRecords must be an integer from 1 to 4194304" }}
+{{- end }}
+{{- /* Two 4096-byte metadata reservations and at least one data block. */}}
+{{- if or (not (regexMatch "^[1-9][0-9]{0,10}$" $bytes)) (lt (int64 $bytes) 8193) (gt (int64 $bytes) 34359738368) }}
+{{- fail "collector.compactMaxBytes must be an integer from 8193 to 34359738368" }}
+{{- end }}
+{{- /* Bind the immutable Deployment selector to the compact storage enrollment. */}}
+{{- $storage := list $format $claim $id $records $bytes | toJson | sha256sum | trunc 32 }}
+{{- $selector = printf "%s\nvetomesh.security.example/collector-storage: %s" $labels ($storage | quote) }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- $selector | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- $selector | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "central.podSecurity" . | nindent 8 }}
+      containers:
+        - name: collector
+          image: {{ include "central.image" $c.image }}
+          args:
+            - -dir=/events
+            - {{ printf "-id=%s" $id | quote }}
+            {{- if eq $format "compact" }}
+            - -format=compact
+            {{- if $c.compactReexport }}
+            - -compact-reexport
+            {{- end }}
+            - {{ printf "-compact-max-records=%s" $records | quote }}
+            - {{ printf "-compact-max-bytes=%s" $bytes | quote }}
+            {{- end }}
+            - -listen=:8443
+            - -cert=/identity/tls.crt
+            - -key=/identity/tls.key
+            - -client-ca=/identity/client-ca.crt
+            - -enrollments=/identity/enrollments.json
+            {{- if $readerSecret }}
+            - -receipt-readers=/receipt-readers/receipt-readers.json
+            {{- end }}
+          ports:
+            - name: https
+              containerPort: 8443
+          readinessProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 5
+          securityContext: {{- include "central.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: identity
+              mountPath: /identity
+              readOnly: true
+            - name: events
+              mountPath: /events
+            {{- if $readerSecret }}
+            - name: receipt-readers
+              mountPath: /receipt-readers
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: identity
+          secret:
+            secretName: {{ required "collector.identitySecret is required" $c.identitySecret | quote }}
+            defaultMode: 0444
+        - name: events
+          persistentVolumeClaim:
+            claimName: {{ $claim | quote }}
+        {{- if $readerSecret }}
+        - name: receipt-readers
+          secret:
+            secretName: {{ $readerSecret | quote }}
+            defaultMode: 0444
+            items:
+              - key: receipt-readers.json
+                path: receipt-readers.json
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  ports:
+    - name: https
+      port: 8443
+      targetPort: https
+  selector: {{- $labels | nindent 4 }}
+{{- end }}

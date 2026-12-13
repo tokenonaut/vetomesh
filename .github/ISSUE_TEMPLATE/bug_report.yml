@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible problem in VetoMesh or its documentation.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing issues](https://github.com/tokenonaut/vetomesh/issues) first.
+        This report will be public. For a suspected vulnerability, follow the [security policy](https://github.com/tokenonaut/vetomesh/security/policy).
+        Use synthetic data and remove credentials, kubeconfigs, and private logs.
+  - type: input
+    id: version
+    attributes:
+      label: Component and version
+      description: Include the commit, release, or documentation URL.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give the smallest safe example. For a documentation issue, quote the confusing passage.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the exit code and a short, redacted error message if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include relevant OS, architecture, toolchain, Kubernetes, or backend versions.

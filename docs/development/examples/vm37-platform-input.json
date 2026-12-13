@@ -1,0 +1,86 @@
+{
+  "Live": {
+    "Build": {
+      "Provider": "",
+      "ProviderMode": "",
+      "Architecture": "amd64",
+      "NodeImageDigest": "",
+      "KernelRelease": "fixture-kernel",
+      "KernelBuildID": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "KernelConfigDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "BTFDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "RuntimeBuild": "containerd@v1.2.3",
+      "CgroupMode": "v2",
+      "CNIBuild": "",
+      "CNIMode": "",
+      "BackendBuildDigest": "",
+      "AdapterDigest": "",
+      "CompilerDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "NativePayloadDigest": "sha256:f540df05923a48870819959d5f626ace8a7922bf2d5c7ff28d73112e383b0966"
+    },
+    "Dimensions": {
+      "KubernetesVersion": "v1.2.3+k3s1",
+      "BackendName": "tetragon",
+      "BackendVersion": "v1.8.0",
+      "AdapterVersion": "",
+      "WorkloadImageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ApplicationBuildID": "",
+      "StartupGate": "",
+      "ActiveLSMChain": [
+        "fixture",
+        "bpf"
+      ],
+      "PersistentPolicyCapabilities": null
+    },
+    "Sensor": {
+      "Name": "tetragon",
+      "Version": "v1.8.0",
+      "PodName": "tet-sensor",
+      "PodUID": "fe84059f-155f-4bb3-89d9-69a6648d2256",
+      "ContainerID": "containerd://dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "PodRevision": "50"
+    },
+    "APIKey": "sha256:389f9ede520dbc33d2aebc489246ad89e221d1ec15f693c348c58b08219367aa",
+    "SensorExecutable": "sha256:1e365d1fd6b119a1021f6c5f0181cac8612addbea454e1d28f4563918d4a1bec",
+    "Tracepoint": "syscalls/sys_enter_getpid",
+    "Sandbox": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ContainerAttempt": 0,
+    "SandboxAttempt": 0
+  },
+  "PlatformStatement": {
+    "Subject": {
+      "Tenant": "tenant",
+      "Cluster": "cluster",
+      "Node": "11111111-2222-4333-8444-555555555555",
+      "Boot": "cccccccc-2222-4333-8444-555555555555",
+      "Pod": "aaaaaaaa-2222-4333-8444-555555555555",
+      "Slot": "target",
+      "Container": "containerd://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "EnrollmentID": "capability-enrollment",
+      "Source": "capability",
+      "Epoch": 1,
+      "TrustRevision": 1,
+      "IntentRevision": 1,
+      "Owner": "0123456789abcdef0123456789abcdef",
+      "Release": {
+        "Digest": "sha256:fd1afb1fe7aa6c2ab45b94df7b67a5efc7c4af7374c3123f0fb3ff538cdab7ea",
+        "VariantID": "safe-fixture",
+        "CompatibilityID": "exact-fixture",
+        "ReportDigest": "sha256:5dddab63c8725983983bd9a97c031b861438f9932ec26d96bdc132f01069f3bd"
+      },
+      "Effect": "OBSERVE",
+      "Scope": "NODE_RUNTIME",
+      "Operation": "syscalls.sys_enter_getpid",
+      "Hook": "sys-enter-getpid",
+      "Prototype": "syscalls/sys_enter_getpid (no arguments)",
+      "LiveDigest": "sha256:96ce4c1228ca86abdacf9af6845f8864b02c0a692b71f4a2cc1c6605633e4330"
+    },
+    "ObservedAt": "2026-12-06T19:52:17.485Z",
+    "ExpiresAt": "2026-12-06T19:53:18.485Z",
+    "Measurement": {
+      "Provider": "fixture-provider",
+      "Mode": "fixture-mode",
+      "BootedImageDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  }
+}

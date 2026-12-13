@@ -1,0 +1,30 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: mitigationbinding-status.vetomesh.security.example
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    matchPolicy: Exact
+    resourceRules:
+      - apiGroups: [vetomesh.security.example]
+        apiVersions: [v1alpha1]
+        operations: [UPDATE]
+        resources: [mitigationbindings/status]
+        scope: Namespaced
+  validations:
+    # The CRD cost estimator multiplies the maximum sizes of both ABI lists.
+    # This policy uses the runtime CEL budget and fails closed if it is exhausted.
+    - expression: >-
+        !has(object.status) || !has(object.status.operation) || !has(object.status.operation.errors) ||
+        object.status.operation.errors.all(entry, !has(entry.violations) || entry.violations.all(violation,
+          size(bytes(violation.field_path)) <= 2048 && size(bytes(violation.reason)) <= 2048))
+      message: nested violation text must contain at most 2048 UTF-8 bytes per field
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: mitigationbinding-status.vetomesh.security.example
+spec:
+  policyName: mitigationbinding-status.vetomesh.security.example
+  validationActions: [Deny]

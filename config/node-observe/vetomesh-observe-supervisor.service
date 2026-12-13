@@ -1,0 +1,36 @@
+[Unit]
+Description=VetoMesh single Binding observation supervisor
+ConditionHost=vm37-node
+PartOf=vetomesh-observe.target
+After=vetomesh-observe-broker.service vetomesh-observe-binding-producer.service vetomesh-observe-capability-producer.service
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+BindReadOnlyPaths=-/etc/resolv.conf
+Restart=on-failure
+RestartSec=5s
+User=vm-supervisor
+Group=vm-supervisor
+CapabilityBoundingSet=
+BindReadOnlyPaths=/etc/vetomesh-roles/supervisor:/etc/vetomesh
+BindReadOnlyPaths=/run/vetomesh
+BindPaths=/var/lib/vetomesh/node-binding-supervisor
+ReadWritePaths=+/var/lib/vetomesh/node-binding-supervisor
+ExecStart=/usr/bin/vetomesh node-runtime binding-supervise

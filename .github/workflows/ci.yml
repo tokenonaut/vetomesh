@@ -1,0 +1,144 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Contracts, Go and repository integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    services:
+      catalog-db:
+        image: postgres:16.16@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+        env:
+          POSTGRES_DB: catalog_ci
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      # Official refs and Node 24 runtime verified on 2026-12-04.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned tooling dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Install checksum-verified Go and protobuf tools
+        run: make tools PYTHON=python
+      - name: Check repository
+        run: make check PYTHON=python GO_CHECK_FLAGS=--race
+      - name: Check embedded console and local CLI
+        run: |
+          node --check internal/console/web/app.js
+          make build PYTHON=python
+          ./build/vetomesh-console -help
+      - name: Assemble independently signed Linux host reports
+        run: python -B tests/console/linux_fleet.py
+      - name: Verify installed packages from an isolated dpkg fixture
+        run: python -B tests/console/packages.py
+      - name: Exercise signed console history and recovery
+        shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services['catalog-db'].id }}
+          POSTGRES_PASSWORD: local-ci-only
+        run: |
+          for db in console_stream_ci console_semantic_ci console_cli_ci; do
+            docker exec "$POSTGRES_CONTAINER" createdb -U postgres "$db"
+          done
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          base="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432"
+          export VETOMESH_CONSOLE_TEST_DSN="$base/console_stream_ci?sslmode=disable"
+          export VETOMESH_CONSOLE_SEMANTIC_DSN="$base/console_semantic_ci?sslmode=disable"
+          unset POSTGRES_PASSWORD
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -v -run '^TestPostgres(ConsoleStream|SignedHistory)$' ./internal/console/ledger | tee build/console-postgres.log
+          grep -q '^--- PASS: TestPostgresConsoleStream ' build/console-postgres.log
+          grep -q '^--- PASS: TestPostgresSignedHistory ' build/console-postgres.log
+          unset VETOMESH_CONSOLE_SEMANTIC_DSN
+          export VETOMESH_CONSOLE_TEST_DSN="$base/console_cli_ci?sslmode=disable"
+          python -B tests/console/postgres.py --service "$POSTGRES_CONTAINER"
+      - name: Exercise signed channel publication and lookup
+        env:
+          POSTGRES_CONTAINER: ${{ job.services['catalog-db'].id }}
+          VETOMESH_CHANNEL_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/channel_ci?sslmode=disable
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres channel_ci
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPostgresSignedChannelCLI$' ./cmd/vetomesh-catalog
+      - name: Exercise transactional PostgreSQL publication
+        env:
+          VETOMESH_CATALOG_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/catalog_ci?sslmode=disable
+        run: |
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPostgresPublicationAndPagination$' ./internal/catalog
+      - name: Exercise PostgreSQL release evidence publication and lookup
+        env:
+          POSTGRES_CONTAINER: ${{ job.services['catalog-db'].id }}
+          VETOMESH_RELEASE_EVIDENCE_CLI_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/evidence_cli_ci?sslmode=disable
+          VETOMESH_RELEASE_EVIDENCE_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/evidence_operator_ci?sslmode=disable
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres evidence_cli_ci
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres evidence_operator_ci
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPostgresReleaseEvidenceCLI$' ./cmd/vetomesh-catalog
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPreviewCLIWithCatalog$/^PostgreSQL_release_evidence_channel_update$' ./cmd/vetomesh-operator
+      - name: Exercise tenant-scoped PostgreSQL response reservations
+        env:
+          POSTGRES_CONTAINER: ${{ job.services['catalog-db'].id }}
+          VETOMESH_RESPONSE_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/response_ci?sslmode=disable
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres response_ci
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPostgresResponseReservations$' ./internal/response
+      - name: Exercise durable fleet rollout decisions
+        env:
+          POSTGRES_CONTAINER: ${{ job.services['catalog-db'].id }}
+          VETOMESH_FLEET_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/fleet_ci?sslmode=disable
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres fleet_ci
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPostgresRolloutJournal$' ./internal/fleet
+      - name: Exercise the PostgreSQL binding authority ledger
+        env:
+          POSTGRES_CONTAINER: ${{ job.services['catalog-db'].id }}
+          VETOMESH_BINDING_AUTHORITY_TEST_DSN: postgres://postgres:local-ci-only@127.0.0.1:5432/binding_authority_ci?sslmode=disable
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres binding_authority_ci
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          build/tools/go/bin/go test -mod=readonly -race -count=1 -run '^TestPostgresBindingAuthority$' ./internal/bindingauthority
+      - name: Build and exercise the offline validator
+        run: |
+          make build PYTHON=python
+          ./build/vetomesh validate docs/spec/contracts/scenario.example.yaml
+      - name: Exercise local packaging without publishing
+        if: github.ref_type != 'tag'
+        run: |
+          make release PYTHON=python VERSION=v0.0.0-rc.1
+          cd build/release/v0.0.0-rc.1
+          sha256sum --check --strict SHA256SUMS
+      - name: Confirm checks did not change tracked files
+        run: git diff --exit-code
+      - name: Confirm checks did not create untracked files
+        run: test -z "$(git ls-files --others --exclude-standard)"

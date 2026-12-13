@@ -1,0 +1,28 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "NetworkPolicyList",
+  "items": [
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {"name": "existing-allow", "namespace": "qualification"},
+      "spec": {
+        "podSelector": {"matchLabels": {"app": "fixture-target"}},
+        "policyTypes": ["Ingress", "Egress"],
+        "ingress": [{}],
+        "egress": [{}]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {"name": "requested-quarantine", "namespace": "qualification"},
+      "spec": {
+        "podSelector": {"matchLabels": {"app": "fixture-target"}},
+        "policyTypes": ["Ingress", "Egress"],
+        "ingress": [],
+        "egress": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+# Render a separate copy for one enrolled Binding and ServiceAccount.
+# Apply and verify admission before creating the RoleBinding.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: observe-binding-status.example.vetomesh.security.example
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    matchPolicy: Exact
+    resourceRules:
+      - apiGroups: [vetomesh.security.example]
+        apiVersions: [v1alpha1]
+        operations: [UPDATE]
+        resources: [mitigationbindings/status]
+        scope: Namespaced
+  matchConditions:
+    # Match the username globally and check UID below. A recreated identity
+    # must enter this policy with its new UID and be denied.
+    - name: enrolled-writer
+      expression: request.userInfo.username == 'system:serviceaccount:example-namespace:observe-node-status'
+  variables:
+    - name: before
+      expression: >-
+        has(oldObject.status) && has(oldObject.status.conditions) ? oldObject.status.conditions : []
+    - name: after
+      expression: >-
+        has(object.status) && has(object.status.conditions) ? object.status.conditions : []
+    - name: managed
+      expression: variables.after.filter(c, c.type == 'ObservationReadback')
+  validations:
+    - expression: >-
+        request.userInfo.uid == '11111111-1111-4111-8111-111111111111' &&
+        request.namespace == 'example-namespace' && request.name == 'example-binding' &&
+        oldObject.metadata.uid == '22222222-2222-4222-8222-222222222222' &&
+        object.metadata.uid == oldObject.metadata.uid &&
+        oldObject.metadata.generation == 1 && object.metadata.generation == oldObject.metadata.generation
+      message: OBSERVE status service account or Binding identity changed
+    - expression: >-
+        oldObject.spec.node.cluster_uid == '33333333-3333-4333-8333-333333333333' &&
+        oldObject.spec.node.node_uid == '44444444-4444-4444-8444-444444444444' &&
+        oldObject.spec.node.boot_id == '55555555-5555-4555-8555-555555555555' &&
+        oldObject.spec.intentDigest == 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' &&
+        oldObject.spec.recoveryEpoch == '0' && oldObject.spec.requiredEffect == 'OBSERVE' &&
+        oldObject.spec.adaptationScope == 'NODE_RUNTIME'
+      message: OBSERVE status intent, node, boot or recovery epoch changed
+    - expression: >-
+        variables.before.filter(c, c.type != 'ObservationReadback') ==
+          variables.after.filter(c, c.type != 'ObservationReadback') &&
+        (has(oldObject.status) && has(oldObject.status.observedGeneration) ?
+          has(object.status.observedGeneration) && oldObject.status.observedGeneration == object.status.observedGeneration :
+          !has(object.status.observedGeneration)) &&
+        (has(oldObject.status) && has(oldObject.status.backendBuildDigest) ?
+          has(object.status.backendBuildDigest) && oldObject.status.backendBuildDigest == object.status.backendBuildDigest :
+          !has(object.status.backendBuildDigest)) &&
+        (has(oldObject.status) && has(oldObject.status.incompatibilityReasons) ?
+          has(object.status.incompatibilityReasons) && oldObject.status.incompatibilityReasons == object.status.incompatibilityReasons :
+          !has(object.status.incompatibilityReasons)) &&
+        (has(oldObject.status) && has(oldObject.status.receiptReferences) ?
+          has(object.status.receiptReferences) && oldObject.status.receiptReferences == object.status.receiptReferences :
+          !has(object.status.receiptReferences))
+      message: the OBSERVE writer must preserve unrelated status
+    - expression: >-
+        size(variables.managed) == 1 && variables.managed[0].observedGeneration == oldObject.metadata.generation &&
+        has(object.status.operation) && has(object.status.snapshotExpiresAt) &&
+        object.status.operation.binding_id == oldObject.metadata.uid &&
+        object.status.operation.node.cluster_uid == oldObject.spec.node.cluster_uid &&
+        object.status.operation.node.node_uid == oldObject.spec.node.node_uid &&
+        object.status.operation.node.boot_id == oldObject.spec.node.boot_id &&
+        object.status.operation.fencing_epoch == oldObject.spec.fencingEpoch &&
+        object.status.operation.recovery_epoch == oldObject.spec.recoveryEpoch &&
+        object.status.operation.desired_generation == '3' && object.status.operation.observed_generation == '1' &&
+        object.status.operation.transaction_id == '66666666-6666-4666-8666-666666666666' &&
+        object.status.operation.plan_digest == 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' &&
+        object.status.operation.state == 'UNKNOWN' && object.status.operation.coverage_state == 'UNKNOWN' &&
+        (!has(object.status.operation.effective_effect) || object.status.operation.effective_effect == null) &&
+        (!has(object.status.operation.owned_handles) || size(object.status.operation.owned_handles) == 0) &&
+        (!has(object.status.operation.errors) || size(object.status.operation.errors) == 0) &&
+        (!has(object.status.operation.coverage_gaps) || size(object.status.operation.coverage_gaps) == 0) &&
+        (!has(object.status.operation.irreversible_effects) || size(object.status.operation.irreversible_effects) == 0) &&
+        has(object.status.operation.lease_deadline) &&
+        object.status.operation.lease_deadline.node.cluster_uid == oldObject.spec.node.cluster_uid &&
+        object.status.operation.lease_deadline.node.node_uid == oldObject.spec.node.node_uid &&
+        object.status.operation.lease_deadline.node.boot_id == oldObject.spec.node.boot_id &&
+        object.status.operation.lease_deadline.deadline_ns != '0' &&
+        object.status.operation.lease_deadline.duration_ms <= 1800000 &&
+        timestamp(object.status.operation.lease_deadline.issued_at) <= timestamp(object.status.operation.observed_at)
+      message: operation status must be scoped inert OBSERVE readback
+    - expression: >-
+        timestamp(object.status.snapshotExpiresAt) <= timestamp(oldObject.spec.notAfter) &&
+        timestamp(object.status.snapshotExpiresAt) > timestamp(object.status.operation.observed_at) &&
+        timestamp(object.status.snapshotExpiresAt) <= timestamp(object.status.operation.observed_at) + duration('5s') &&
+        (!(has(oldObject.status) && has(oldObject.status.operation)) ||
+          (object.status.operation.lease_deadline == oldObject.status.operation.lease_deadline &&
+          (timestamp(object.status.operation.observed_at) > timestamp(oldObject.status.operation.observed_at) ||
+            (object.status.operation.observed_at == oldObject.status.operation.observed_at &&
+            object.status.snapshotExpiresAt == oldObject.status.snapshotExpiresAt)))) &&
+        (variables.managed[0].status == 'True' ?
+          variables.managed[0].reason in ['OwnedObservationPresent', 'HandleVerifiedHeartbeatUnknown'] &&
+          variables.managed[0].message == 'The broker inspected the enrolled OBSERVE handle.' &&
+          object.status.operation.lease_state == 'VALID' &&
+          (!(has(oldObject.status) && has(oldObject.status.operation)) ||
+            timestamp(object.status.operation.observed_at) > timestamp(oldObject.status.operation.observed_at) ||
+            variables.before.exists(c, c.type == 'ObservationReadback' && c == variables.managed[0])) :
+          variables.managed[0].status == 'Unknown' &&
+          variables.managed[0].reason in ['EvidenceUnavailable', 'LeaseExpired', 'RecoverySuppressed'] &&
+          variables.managed[0].message == 'No current OBSERVE handle evidence is available.' &&
+          object.status.operation.lease_state in ['UNKNOWN', 'EXPIRED'] &&
+          has(oldObject.status) && has(oldObject.status.operation) && has(oldObject.status.snapshotExpiresAt) &&
+          object.status.operation.observed_at == oldObject.status.operation.observed_at &&
+          object.status.snapshotExpiresAt == oldObject.status.snapshotExpiresAt)
+      message: OBSERVE readback must retain the original evidence cutoff
+    - expression: >-
+        !has(oldObject.status) ||
+        (!has(oldObject.status.operation) && !has(oldObject.status.snapshotExpiresAt)) ||
+        variables.before.exists(c, c.type == 'ObservationReadback')
+      message: the OBSERVE writer must not take over a different status owner
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: observe-binding-status.example.vetomesh.security.example
+spec:
+  policyName: observe-binding-status.example.vetomesh.security.example
+  validationActions: [Deny]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: observe-node-status
+  namespace: example-namespace
+rules:
+  - apiGroups: [vetomesh.security.example]
+    resources: [mitigationbindings/status]
+    resourceNames: [example-binding]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: observe-node-status
+  namespace: example-namespace
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: observe-node-status
+subjects:
+  - kind: ServiceAccount
+    name: observe-node-status
+    namespace: example-namespace

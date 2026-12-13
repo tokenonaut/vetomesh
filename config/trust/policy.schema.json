@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vetomesh.security.example/trust/policy/v1alpha1",
+  "title": "Local offline VetoMesh signing policy",
+  "description": "Install through a trusted administrative channel. Semantic and cryptographic checks apply in addition to this schema. Size limit is 64 KiB.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "v1alpha1"
+    },
+    "repository": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?:/(?=[^/]{1,128}(?:/|$))[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*){1,16}$"
+    },
+    "predicateType": {
+      "const": "https://vetomesh.security.example/attestations/validation/v1alpha1"
+    },
+    "notBefore": {
+      "$ref": "#/$defs/UtcTimestamp"
+    },
+    "notAfter": {
+      "$ref": "#/$defs/UtcTimestamp"
+    },
+    "revocationCheckedAt": {
+      "$ref": "#/$defs/UtcTimestamp"
+    },
+    "revocationNextUpdate": {
+      "$ref": "#/$defs/UtcTimestamp"
+    },
+    "revokedDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/Sha256Digest"
+      },
+      "description": "Deny any listed key fingerprint, wrapper digest, signed payload digest, or declared TEST_REPORT digest."
+    },
+    "publisher": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Credential"
+        },
+        {
+          "properties": {
+            "identity": {
+              "$ref": "#/$defs/Identifier"
+            }
+          }
+        }
+      ]
+    },
+    "validator": {
+      "$ref": "#/$defs/Credential"
+    }
+  },
+  "required": [
+    "version",
+    "repository",
+    "predicateType",
+    "notBefore",
+    "notAfter",
+    "revocationCheckedAt",
+    "revocationNextUpdate",
+    "revokedDigests",
+    "publisher",
+    "validator"
+  ],
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+    },
+    "Sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "HttpsUri": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 2048,
+      "format": "uri",
+      "pattern": "^(?!.*%(?:00|0[aAdD]))https://(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:[/?#][A-Za-z0-9._~!$&'()*+,;=:@/?#%\\-]*)?$",
+      "description": "HTTPS evidence URI with a DNS host, no userinfo, no explicit port, no IP literal and no encoded NUL/CR/LF. It is not a network permission."
+    },
+    "Credential": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policyRef": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "identity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f]+$",
+          "description": "Exact signer identity. The verifier also limits its UTF-8 representation to 2048 bytes."
+        },
+        "issuer": {
+          "$ref": "#/$defs/HttpsUri"
+        },
+        "publicKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+          "description": "Canonical standard base64 of the 32 raw Ed25519 public-key bytes."
+        }
+      },
+      "required": [
+        "policyRef",
+        "identity",
+        "issuer",
+        "publicKey"
+      ]
+    }
+  }
+}

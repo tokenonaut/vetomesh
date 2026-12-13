@@ -1,0 +1,50 @@
+# See README.md for provisioning, file names and an install example.
+catalog:
+  enabled: false
+  image: ""
+  identitySecret: ""
+  databaseSecret: ""
+  channelPolicySecret: ""
+operator:
+  enabled: false
+  image: ""
+  trustSecret: ""
+  databaseSecret: ""
+  channelStateClaim: ""
+  writerStateClaim: ""
+  layoutClaim: ""
+  kubeAPI: https://kubernetes.default.svc
+  catalog: ""
+  scenarioID: ""
+  repository: ""
+  tenant: ""
+  policyNamespace: ""
+  deploymentName: ""
+  workloadNamespace: ""
+  podName: ""
+  nodeName: ""
+  bindingName: ""
+  approvalNamespace: ""
+  approvalName: ""
+  recoveryNamespace: ""
+  recoveryName: ""
+  runtime:
+    enabled: false
+    identitySecret: ""
+    podTokenSecret: ""
+    nodeTokenSecret: ""
+    # Empty selects kube-apiserver's default service account token audience.
+    apiAudience: ""
+collector:
+  enabled: false
+  image: ""
+  identitySecret: ""
+  eventStoreClaim: ""
+  destinationID: ""
+  # Optional, separately managed Secret with receipt-readers.json.
+  receiptReadersSecret: ""
+  storageFormat: files
+  compactReexport: false
+  # Compact initialization and serving require the same integer limits.
+  compactMaxRecords: 2000000
+  compactMaxBytes: 4294967296

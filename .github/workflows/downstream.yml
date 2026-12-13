@@ -1,0 +1,43 @@
+name: Downstream conformance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/downstream.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'cmd/vetomesh-collector/**'
+      - 'internal/collector/**'
+      - 'internal/exporters/**'
+      - 'internal/response/**'
+      - 'internal/telemetry/**'
+      - 'tests/qualification/downstream/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downstream-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  downstream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GOTOOLCHAIN: local
+      GOWORK: off
+      GOENV: 'off'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install checksum-verified toolchain
+        run: make tools PYTHON=python3
+      - name: Exercise disposable Vector, Kafka and ClickHouse
+        run: |
+          export GOPATH="$PWD/build/tools/gopath" GOCACHE="$PWD/build/tools/gocache"
+          python3 -B tests/qualification/downstream/run.py --go "$PWD/build/tools/go/bin/go"

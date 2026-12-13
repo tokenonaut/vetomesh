@@ -1,0 +1,47 @@
+name: Kubernetes resource admission
+
+on:
+  pull_request:
+    paths:
+      - 'api/kubernetes/**'
+      - 'api/proto/**'
+      - 'config/crd/**'
+      - 'tests/qualification/testdata/mitigation-*-crd/**'
+      - '.github/workflows/crd-admission.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'api/kubernetes/**'
+      - 'api/proto/**'
+      - 'config/crd/**'
+      - 'tests/qualification/testdata/mitigation-*-crd/**'
+      - '.github/workflows/crd-admission.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Fetch and verify upstream Kubernetes API and etcd binaries
+        run: |
+          mkdir -p build/crd-envtest
+          archive=build/envtest-v1.37.0-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            -o "$archive" "https://github.com/kubernetes-sigs/controller-tools/releases/download/envtest-v1.37.0/envtest-v1.37.0-linux-amd64.tar.gz"
+          printf '%s  %s\n' f03faedfc68d2a78cee5cb02618bb44e7f67044f4c5fc957f72d3307fda61a9c "$archive" | sha256sum --check
+          tar -xzf "$archive" --strip-components=2 -C build/crd-envtest
+      - name: Exercise deployment admission and scoped reader access
+        run: python -B tests/qualification/testdata/mitigation-deployment-crd/run.py build/crd-envtest
+      - name: Exercise binding admission and status policy
+        run: python -B tests/qualification/testdata/mitigation-binding-crd/run.py build/crd-envtest

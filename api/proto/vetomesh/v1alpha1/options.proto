@@ -1,0 +1,21 @@
+syntax = "proto3";
+package vetomesh.v1alpha1;
+option go_package = "github.com/tokenonaut/vetomesh/api/gen/vetomesh/v1alpha1;vetomeshv1alpha1";
+
+import "google/protobuf/descriptor.proto";
+
+// Singular fields are required by the SDK unless nullable is set. Optional scalars preserve presence.
+extend google.protobuf.FieldOptions {
+  bool nullable = 51001;
+  string format = 51002;
+  uint64 min_value = 51003;
+  uint64 max_value = 51004;
+  uint32 min_items = 51005;
+  uint32 max_items = 51006;
+  uint32 min_length = 51007;
+  uint32 max_length = 51008;
+  string constant = 51009;
+}
+extend google.protobuf.MessageOptions {
+  string schema_definition = 51101;
+}

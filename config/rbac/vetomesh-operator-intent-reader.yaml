@@ -1,0 +1,11 @@
+# Use the selected deployment namespace and name. Bind to the reader service account explicitly.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-intent-reader
+  namespace: policies
+rules:
+  - apiGroups: ["vetomesh.security.example"]
+    resources: ["mitigationdeployments"]
+    resourceNames: ["audit-file-access"]
+    verbs: ["get", "list", "watch"]

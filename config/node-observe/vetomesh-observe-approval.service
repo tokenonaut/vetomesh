@@ -1,0 +1,32 @@
+[Unit]
+Description=VetoMesh independently enrolled approval mailbox
+ConditionHost=vm37-node
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX
+UMask=0077
+User=vm-approval
+Group=vm-approval
+CapabilityBoundingSet=
+BindReadOnlyPaths=/etc/vetomesh-roles/approval:/etc/vetomesh
+BindPaths=/run/vetomesh/binding-approval
+BindPaths=/var/lib/vetomesh/node-binding-approval
+ReadWritePaths=+/run/vetomesh/binding-approval
+ReadWritePaths=+/var/lib/vetomesh/node-binding-approval
+ExecStart=/usr/bin/vetomesh node-runtime binding-approval-serve

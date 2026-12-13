@@ -1,0 +1,80 @@
+services:
+  kafka:
+    image: apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9
+    mem_limit: 896m
+    environment:
+      CLUSTER_ID: ${QA_CLUSTER_ID:?generated cluster identifier required}
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx384m
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@127.0.0.1:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: DATA://:9092,CONTROLLER://127.0.0.1:9093
+      KAFKA_ADVERTISED_LISTENERS: DATA://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: DATA:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DATA
+      KAFKA_SASL_ENABLED_MECHANISMS: PLAIN
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN
+      KAFKA_LISTENER_NAME_DATA_PLAIN_SASL_JAAS_CONFIG: ${QA_KAFKA_JAAS:?generated Kafka credentials required}
+      KAFKA_AUTHORIZER_CLASS_NAME: org.apache.kafka.metadata.authorizer.StandardAuthorizer
+      KAFKA_SUPER_USERS: User:ANONYMOUS;User:admin
+      KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: 'false'
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_LOG_RETENTION_BYTES: 67108864
+      KAFKA_LOG_RETENTION_MS: 3600000
+      KAFKA_LOG_SEGMENT_BYTES: 8388608
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ${QA_DIR:?generated fixture directory required}/kafka:/qa:ro
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8-alpine@sha256:87e0a5b72f5465b18eacca7c76850e7ff551c9795c50e451f5646299e5e24146
+    mem_limit: 1024m
+    cpus: 2
+    environment:
+      CLICKHOUSE_USER: qa_admin
+      CLICKHOUSE_PASSWORD: ${QA_ADMIN_PASSWORD:?generated ClickHouse credentials required}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ${QA_DIR:?generated fixture directory required}/clickhouse.xml:/etc/clickhouse-server/config.d/qa.xml:ro
+
+  vector:
+    image: timberio/vector:0.63.0-debian@sha256:66a72f7c2ba5e0a8a188cf8d5ea50eb7f9802b24150190fed33e577eb60bba54
+    mem_limit: 384m
+    command: [--config, /qa/vector.json]
+    volumes:
+      - vector-data:/var/lib/vector
+      - ${QA_DIR:?generated fixture directory required}/vector:/qa:ro
+    ports:
+      - '127.0.0.1::9201'
+      - '127.0.0.1::9202'
+    networks: [default, loopback-ingress]
+
+  response-db:
+    image: postgres:16.16@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: response_qa
+      POSTGRES_PASSWORD: ${QA_ADMIN_PASSWORD:?generated PostgreSQL credentials required}
+    ports:
+      - '127.0.0.1::5432'
+    networks: [loopback-db]
+
+networks:
+  default:
+    internal: true
+  loopback-ingress: {}
+  loopback-db: {}
+
+volumes:
+  kafka-data:
+  clickhouse-data:
+  vector-data:

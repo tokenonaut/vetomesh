@@ -1,0 +1,112 @@
+{
+  "evidenceMaturity": "DESIGN_ONLY",
+  "localValidation": "UNTESTED",
+  "applicability": "UNKNOWN",
+  "compatibility": "UNKNOWN",
+  "qualifiedBuilds": [],
+  "qualificationGates": {
+    "G0": "NOT_RUN",
+    "G1": "NOT_RUN",
+    "G2": "NOT_RUN",
+    "G3": "NOT_RUN"
+  },
+  "profiles": [
+    {
+      "category": "scoped administration access",
+      "candidateEffect": "DENY_OPERATION",
+      "catalogCases": ["CASE-18"],
+      "releases": [
+        {
+          "product": "Tetragon",
+          "advisory": "CVE-2026-65960",
+          "affected": ["< v1.7.0"],
+          "patched": ["v1.7.0"],
+          "sources": ["https://github.com/cilium/tetragon/security/advisories/GHSA-6qqg-3qf7-p3v5"]
+        }
+      ],
+      "qualificationGap": "The management surface, enrolled principals, exact build and independent recovery require qualification."
+    },
+    {
+      "category": "unnecessary child-process behavior (containment in CVE context)",
+      "candidateEffect": "CONTAIN",
+      "catalogCases": ["CASE-15", "CASE-16"],
+      "releases": [
+        {
+          "product": "PHP",
+          "advisory": "CVE-2026-109618",
+          "affected": ["8.2.x < 8.2.35", "8.3.x < 8.3.36", "8.4.x < 8.4.27", "8.5.x < 8.5.12"],
+          "patched": ["8.2.35", "8.3.36", "8.4.27", "8.5.12"],
+          "sources": ["https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w"]
+        },
+        {
+          "product": "PHP",
+          "advisory": "CVE-2026-109619",
+          "affected": ["8.2.x < 8.2.35", "8.3.x < 8.3.36", "8.4.x < 8.4.27", "8.5.x < 8.5.12"],
+          "patched": ["8.2.35", "8.3.36", "8.4.27", "8.5.12"],
+          "sources": ["https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp"]
+        },
+        {
+          "product": "PHP",
+          "advisory": "CVE-2026-129182",
+          "affected": [">= 8.5.0, < 8.5.13"],
+          "patched": ["8.5.13"],
+          "sources": ["https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m"]
+        }
+      ],
+      "qualificationGap": "The running worker build, SAPI, legitimate child-process behavior, replacement lifecycle and declared containment scope require qualification."
+    },
+    {
+      "category": "a selected protected file object",
+      "candidateEffect": "DENY_OPERATION",
+      "catalogCases": ["CASE-04"],
+      "releases": [
+        {
+          "product": "runc",
+          "advisory": "CVE-2019-5736",
+          "affected": ["through v1.0.0-rc6"],
+          "patched": ["v1.0.0-rc7"],
+          "sources": ["https://www.cve.org/CVERecord?id=CVE-2019-5736", "https://github.com/opencontainers/runc/releases/tag/v1.0.0-rc7"]
+        }
+      ],
+      "qualificationGap": "Object identity, authorized file access, concurrent changes and existing descriptors require qualification on an exact host build."
+    },
+    {
+      "category": "detection-only signals",
+      "candidateEffect": "OBSERVE",
+      "catalogCases": [],
+      "releases": [
+        {
+          "product": "Tetragon",
+          "release": "v1.8.0",
+          "sources": ["https://github.com/cilium/tetragon/releases/tag/v1.8.0"]
+        }
+      ],
+      "qualificationGap": "Live enrolled collection, excluded workloads, event loss, replay and the final durable receipt remain unqualified."
+    },
+    {
+      "category": "affected-component inventory plus lifecycle",
+      "candidateEffect": null,
+      "catalogCases": ["CASE-14"],
+      "releases": [
+        {
+          "product": "XZ Utils release tarballs",
+          "advisory": "CVE-2024-3094",
+          "affected": ["5.6.0", "5.6.1"],
+          "patched": ["5.6.2"],
+          "sources": ["https://tukaani.org/xz/", "https://github.com/tukaani-project/xz/releases/tag/v5.6.2"]
+        }
+      ],
+      "qualificationGap": "Provenance, vendor backports, actually loaded artifacts and replacement completion require independent evidence."
+    }
+  ],
+  "historicalBuild": {
+    "evidence": "docs/evidence/one-node-observation.md",
+    "architecture": "linux/amd64",
+    "kernel": "6.8.0-147-generic",
+    "k3s": "v1.37.3+k3s1",
+    "cri": "v2.3.7-k3s1",
+    "tetragon": "v1.8.0",
+    "tetragonImage": "sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f",
+    "observation": "process_exec"
+  }
+}

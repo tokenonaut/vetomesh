@@ -1,0 +1,31 @@
+[Unit]
+Description=Initialize one enrolled vm37 broker journal
+ConditionHost=vm37-node
+
+[Service]
+Type=oneshot
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+TemporaryFileSystem=/run:ro,nosuid,nodev,noexec,mode=0755
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX
+UMask=0077
+User=root
+Group=root
+CapabilityBoundingSet=
+BindReadOnlyPaths=/etc/vetomesh-roles/broker/node-runtime.json:/etc/vetomesh/node-runtime.json
+BindPaths=/var/lib/vetomesh/node-observe
+ReadWritePaths=+/var/lib/vetomesh/node-observe
+ExecStart=/usr/bin/vetomesh node-runtime init

@@ -1,0 +1,11 @@
+# Use a separate release, newly provisioned claim, and new destination ID.
+# Match the enrollment in bootstrap.compact.example.yaml.
+collector:
+  enabled: true
+  image: registry.example/vetomesh-collector@sha256:3333333333333333333333333333333333333333333333333333333333333333
+  identitySecret: collector-compact-tls-v1
+  eventStoreClaim: compact-retained-events
+  destinationID: collector-compact-a
+  storageFormat: compact
+  compactMaxRecords: 2000000
+  compactMaxBytes: 4294967296

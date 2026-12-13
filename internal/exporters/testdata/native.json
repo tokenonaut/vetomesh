@@ -1,0 +1,54 @@
+{
+  "schema_version": "v1alpha1",
+  "tenant_id": "tenant-a",
+  "node": {
+    "cluster_uid": "11111111-2222-4333-8444-555555555555",
+    "node_uid": "11111111-2222-4333-8444-555555555556",
+    "boot_id": "11111111-2222-4333-8444-555555555557"
+  },
+  "agent_instance_id": "11111111-2222-4333-8444-555555555558",
+  "sequence": "18446744073709551615",
+  "event_id": "11111111-2222-4333-8444-555555555559",
+  "workload": null,
+  "process": null,
+  "time": {
+    "kernel_monotonic_ns": "1234567",
+    "observed_at": "2023-11-14T22:13:20.123456789Z",
+    "ingested_at": null,
+    "clock_uncertainty_ns": "123"
+  },
+  "policy": {
+    "scenario_id": "probe-fixture",
+    "variant_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "generation": "9007199254740993",
+    "adapter_version": "1.2.3",
+    "effective_mode": "AUDIT"
+  },
+  "evidence": {
+    "matched_predicate": "fixture",
+    "hook": "fixture",
+    "phase": "NOT_APPLICABLE",
+    "own_verdict": "observed",
+    "observed_fact": "MATCHED",
+    "correlation_quality": "PARTIAL",
+    "evidence": []
+  },
+  "delivery": {
+    "wal_position": null,
+    "receipt_stage": "NONE",
+    "retry_count": 0,
+    "gaps": [
+      {
+        "after": null,
+        "before": null,
+        "reason": "SOURCE_LOSS",
+        "lost_count": null
+      }
+    ],
+    "loss_counters": {
+      "source_loss_total": "18446744073709551615",
+      "buffer_drop_total": "0",
+      "wal_drop_total": "0"
+    }
+  }
+}

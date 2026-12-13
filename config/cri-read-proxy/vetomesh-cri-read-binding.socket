@@ -1,0 +1,16 @@
+[Unit]
+Description=VetoMesh enrolled binding CRI read socket
+
+[Socket]
+ListenStream=/run/vetomesh-cri-read/binding/containerd.sock
+FileDescriptorName=cri-read
+Service=vetomesh-cri-read@binding.service
+SocketUser=root
+SocketGroup=vm-cri-bind-read
+SocketMode=0660
+DirectoryMode=0750
+Backlog=16
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,349 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: mitigationbindings.vetomesh.security.example
+spec:
+  group: vetomesh.security.example
+  names:
+    kind: MitigationBinding
+    listKind: MitigationBindingList
+    plural: mitigationbindings
+    singular: mitigationbinding
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required:
+                - deploymentUID
+                - node
+                - intentDigest
+                - targetSnapshotDigest
+                - scenarioDigest
+                - variantID
+                - adapterDigest
+                - authorization
+                - adaptationScope
+                - notAfter
+                - fencingEpoch
+                - recoveryEpoch
+                - planDigest
+                - expectedGeneration
+                - requiredEffect
+                - restartAllowed
+                - budgets
+              x-kubernetes-validations:
+                - rule: self.deploymentUID == oldSelf.deploymentUID && self.node == oldSelf.node
+                  message: deploymentUID and node identity are immutable
+                - rule: self.notAfter <= self.authorization.expires_at
+                  message: notAfter must not exceed the authorization expiry
+              properties:
+                deploymentUID: &kubernetesUID
+                  type: string
+                  pattern: '^[^\s\p{Z}\p{C}]+$'
+                node: &nodeIdentity
+                  type: object
+                  required: [cluster_uid, node_uid, boot_id]
+                  x-kubernetes-validations:
+                    - rule: >-
+                        ![self.cluster_uid, self.node_uid, self.boot_id].exists(id,
+                        id == '00000000-0000-0000-0000-000000000000')
+                      message: node identity must not contain a zero UUID
+                  properties:
+                    cluster_uid: &uuid
+                      type: string
+                      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                    node_uid: *uuid
+                    boot_id: *uuid
+                intentDigest: &digest
+                  type: string
+                  pattern: '^sha256:[0-9a-f]{64}$'
+                targetSnapshotDigest: *digest
+                scenarioDigest: *digest
+                variantID: &identifier
+                  type: string
+                  maxLength: 128
+                  pattern: '^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$'
+                adapterDigest: *digest
+                authorization:
+                  type: object
+                  required: [policy_id, decision_id, decision_digest, expires_at]
+                  properties:
+                    policy_id: *identifier
+                    decision_id: *uuid
+                    decision_digest: *digest
+                    expires_at: &utcTimestamp
+                      type: string
+                      format: date-time
+                      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$'
+                adaptationScope:
+                  type: string
+                  enum: [NODE_RUNTIME, WORKLOAD_RECREATE, APPLICATION_CONFIG, APPLICATION_RUNTIME, HOST_KERNEL]
+                notAfter:
+                  type: string
+                  format: date-time
+                fencingEpoch: &uint64
+                  type: string
+                  maxLength: 20
+                  pattern: '^(0|[1-9][0-9]{0,19})$'
+                  x-kubernetes-validations:
+                    - rule: size(self) < 20 || self <= '18446744073709551615'
+                      message: value must fit in an unsigned 64-bit integer
+                recoveryEpoch: *uint64
+                planDigest: *digest
+                expectedGeneration: *uint64
+                requiredEffect:
+                  type: string
+                  enum: [OBSERVE, DENY_OPERATION, DENY_PREREQUISITE, CONTAIN, REPLACE_CODE]
+                restartAllowed:
+                  type: boolean
+                budgets:
+                  type: object
+                  required:
+                    - max_programs
+                    - max_links
+                    - max_maps
+                    - max_map_bytes
+                    - max_pinned_bytes
+                    - max_events_per_second
+                    - max_event_bytes
+                    - max_queue_bytes
+                    - max_plugin_memory_bytes
+                    - max_plugin_cpu_milli
+                    - max_decision_latency_micros
+                    - on_exceeded
+                  properties:
+                    max_programs: &count4096
+                      type: integer
+                      minimum: 0
+                      maximum: 4096
+                    max_links:
+                      type: integer
+                      minimum: 0
+                      maximum: 65536
+                    max_maps: *count4096
+                    max_map_bytes: &budgetInteger
+                      type: string
+                      maxLength: 16
+                      pattern: '^(0|[1-9][0-9]{0,15})$'
+                      x-kubernetes-validations:
+                        - rule: size(self) < 16 || self <= '9007199254740991'
+                          message: value exceeds the ABI budget limit of 9007199254740991
+                    max_pinned_bytes: *budgetInteger
+                    max_events_per_second: *budgetInteger
+                    max_event_bytes:
+                      type: integer
+                      minimum: 1
+                      maximum: 1048576
+                    max_queue_bytes: *budgetInteger
+                    max_plugin_memory_bytes: *budgetInteger
+                    max_plugin_cpu_milli:
+                      type: integer
+                      minimum: 0
+                      maximum: 64000
+                    max_decision_latency_micros: *budgetInteger
+                    on_exceeded:
+                      type: string
+                      enum: [REJECT_OR_STOP_NEW_ACTIVATIONS_WITH_STATUS]
+                dependencyBindingUIDs:
+                  type: array
+                  nullable: true
+                  items: *kubernetesUID
+            status:
+              type: object
+              properties:
+                observedGeneration: &observedGeneration
+                  type: integer
+                  format: int64
+                  minimum: 0
+                backendBuildDigest: *digest
+                operation:
+                  type: object
+                  required:
+                    - transaction_id
+                    - binding_id
+                    - state
+                    - desired_generation
+                    - observed_generation
+                    - fencing_epoch
+                    - recovery_epoch
+                    - node
+                    - observed_at
+                    - coverage_state
+                    - lease_state
+                  properties:
+                    transaction_id: *uuid
+                    binding_id: *uuid
+                    state:
+                      type: string
+                      enum: [PLANNED, STAGED, VALIDATED, ACTIVATING, ACTIVE, DEGRADED, ROLLING_BACK, UNLOADING, UNLOADED, REJECTED, UNKNOWN]
+                    desired_generation: *uint64
+                    observed_generation: *uint64
+                    fencing_epoch: *uint64
+                    recovery_epoch: *uint64
+                    plan_digest:
+                      type: string
+                      nullable: true
+                      pattern: '^sha256:[0-9a-f]{64}$'
+                    node: *nodeIdentity
+                    observed_at: *utcTimestamp
+                    owned_handles:
+                      type: array
+                      maxItems: 4096
+                      items:
+                        type: string
+                        pattern: '^[A-Za-z0-9._-]{1,128}$'
+                    coverage_state:
+                      type: string
+                      enum: [VERIFIED, PARTIAL, MISMATCH, UNKNOWN, NOT_APPLICABLE]
+                    effective_effect:
+                      type: string
+                      nullable: true
+                      pattern: '^(OBSERVE|DENY_OPERATION|DENY_PREREQUISITE|CONTAIN|REPLACE_CODE)$'
+                    coverage_gaps:
+                      type: array
+                      maxItems: 4096
+                      x-kubernetes-validations:
+                        - rule: self.all(gap, size(bytes(gap.field_path)) <= 2048 && size(bytes(gap.reason)) <= 2048)
+                          message: violation text must contain at most 2048 UTF-8 bytes per field
+                      items: &violation
+                        type: object
+                        required: [code, field_path, reason]
+                        properties:
+                          code: &errorCode
+                            type: string
+                            enum:
+                              - INVALID_ARGUMENT
+                              - UNSUPPORTED_VERSION
+                              - UNSUPPORTED
+                              - PERMISSION_DENIED
+                              - INTEGRITY_FAILED
+                              - APPLICABILITY_UNKNOWN
+                              - VALIDATION_REQUIRED
+                              - VALIDATION_FAILED
+                              - COVERAGE_MISMATCH
+                              - CONFLICT
+                              - GENERATION_CONFLICT
+                              - STALE_FENCE
+                              - RECOVERY_SUPPRESSED
+                              - PRECONDITION_FAILED
+                              - BUDGET_EXCEEDED
+                              - EXPIRED
+                              - CLOCK_UNTRUSTED
+                              - PARTIAL_COMMIT
+                              - ROLLBACK_INCOMPLETE
+                              - UNAVAILABLE
+                          field_path: &violationString
+                            type: string
+                            minLength: 1
+                            maxLength: 2048
+                          reason: *violationString
+                          affected_target_ids:
+                            type: array
+                            maxItems: 4096
+                            items: *identifier
+                    lease_state:
+                      type: string
+                      enum: [VALID, EXPIRED, NONE, UNKNOWN]
+                    lease_deadline:
+                      type: object
+                      nullable: true
+                      required: [node, clock, deadline_ns, issued_at, duration_ms]
+                      properties:
+                        node: *nodeIdentity
+                        clock:
+                          type: string
+                          enum: [NODE_LOCAL_MONOTONIC]
+                        deadline_ns: *uint64
+                        issued_at: *utcTimestamp
+                        duration_ms:
+                          type: integer
+                          minimum: 1
+                          maximum: 4294967295
+                    irreversible_effects:
+                      type: array
+                      maxItems: 4096
+                      items: &abiString
+                        type: string
+                        minLength: 1
+                        maxLength: 2048
+                        x-kubernetes-validations:
+                          - rule: size(bytes(self)) <= 2048
+                            message: value must contain at most 2048 UTF-8 bytes
+                    errors:
+                      type: array
+                      maxItems: 4096
+                      items:
+                        type: object
+                        required: [code, message, retryable]
+                        properties:
+                          code: *errorCode
+                          message: *abiString
+                          retryable:
+                            type: boolean
+                          violations:
+                            type: array
+                            maxItems: 4096
+                            items: *violation
+                          current_generation:
+                            type: string
+                            nullable: true
+                            maxLength: 20
+                            pattern: '^(0|[1-9][0-9]{0,19})$'
+                            x-kubernetes-validations:
+                              - rule: size(self) < 20 || self <= '18446744073709551615'
+                                message: value must fit in an unsigned 64-bit integer
+                snapshotExpiresAt:
+                  type: string
+                  format: date-time
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status, lastTransitionTime, reason, message]
+                    properties:
+                      type:
+                        type: string
+                        maxLength: 316
+                        pattern: '^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]$'
+                      status:
+                        type: string
+                        enum: ['True', 'False', 'Unknown']
+                      observedGeneration: *observedGeneration
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                      reason:
+                        type: string
+                        maxLength: 1024
+                        pattern: '^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$'
+                      message:
+                        type: string
+                        maxLength: 32768
+                incompatibilityReasons:
+                  type: array
+                  items:
+                    type: string
+                receiptReferences:
+                  type: array
+                  maxItems: 4096
+                  items:
+                    type: object
+                    required: [bundle_digest, artifact_id, digest, media_type, size_bytes]
+                    properties:
+                      bundle_digest: *digest
+                      artifact_id: *identifier
+                      digest: *digest
+                      media_type: *abiString
+                      size_bytes: *uint64

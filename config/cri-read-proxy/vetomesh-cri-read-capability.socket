@@ -1,0 +1,16 @@
+[Unit]
+Description=VetoMesh enrolled capability CRI read socket
+
+[Socket]
+ListenStream=/run/vetomesh-cri-read/capability/containerd.sock
+FileDescriptorName=cri-read
+Service=vetomesh-cri-read@capability.service
+SocketUser=root
+SocketGroup=vm-cri-cap-read
+SocketMode=0660
+DirectoryMode=0750
+Backlog=16
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

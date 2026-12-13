@@ -1,0 +1,8 @@
+[Unit]
+Description=Enrolled VetoMesh vm37 observation services
+ConditionHost=vm37-node
+Requires=vetomesh-observe-broker.service vetomesh-observe-supervisor.service vetomesh-observe-binding-producer.service vetomesh-observe-capability-producer.service
+After=vetomesh-observe-broker.service vetomesh-observe-supervisor.service vetomesh-observe-binding-producer.service vetomesh-observe-capability-producer.service
+
+[Install]
+WantedBy=multi-user.target

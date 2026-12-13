@@ -1,0 +1,38 @@
+[Unit]
+Description=VetoMesh enrolled vm37 capability measurement
+ConditionHost=vm37-node
+PartOf=vetomesh-observe.target
+
+[Service]
+Type=exec
+RootDirectory=/opt/vetomesh/observe-root
+MountAPIVFS=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @module @raw-io @reboot @swap @debug bpf
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+BindReadOnlyPaths=-/etc/resolv.conf
+Restart=on-failure
+RestartSec=5s
+User=vm-cap-probe
+Group=vm-cap-probe
+CapabilityBoundingSet=
+BindReadOnlyPaths=/etc/vetomesh-roles/capability:/etc/vetomesh
+BindReadOnlyPaths=/usr/local/bin/k3s
+BindReadOnlyPaths=/opt/vetomesh/k3s-data:/var/lib/rancher/k3s/data
+BindReadOnlyPaths=/run/vetomesh-cri-read/capability:/run/k3s/containerd
+BindReadOnlyPaths=-/run/vetomesh/sensor-identity
+BindPaths=/run/vetomesh/capability-producer
+ReadWritePaths=+/run/vetomesh/capability-producer
+ExecStart=/usr/bin/vetomesh node-runtime capability-source-serve

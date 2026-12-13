@@ -1,0 +1,35 @@
+# Synthetic names and placeholder image digests. Replace all three image pins
+# using digests.txt and adapt the scope and Secret names to your enrollment.
+catalog:
+  enabled: true
+  image: registry.example/vetomesh-catalog@sha256:1111111111111111111111111111111111111111111111111111111111111111
+  identitySecret: catalog-tls-v1
+  databaseSecret: catalog-reader-db-v1
+  channelPolicySecret: channel-policy-v1
+operator:
+  enabled: true
+  image: registry.example/vetomesh-operator@sha256:2222222222222222222222222222222222222222222222222222222222222222
+  trustSecret: operator-trust-v1
+  databaseSecret: binding-projector-db-v1
+  channelStateClaim: channel-state
+  writerStateClaim: writer-state
+  catalog: https://central-catalog.vetomesh-central.svc:8443
+  scenarioID: audit-file-access
+  repository: registry.example/security/scenarios
+  tenant: tenant-a
+  policyNamespace: policies
+  deploymentName: audit
+  workloadNamespace: apps
+  podName: audit-target
+  nodeName: worker-1
+  bindingName: vm-replace-with-derived-binding-name
+  approvalNamespace: approvals
+  approvalName: audit-approval
+  recoveryNamespace: recovery
+  recoveryName: current-fence
+collector:
+  enabled: true
+  image: registry.example/vetomesh-collector@sha256:3333333333333333333333333333333333333333333333333333333333333333
+  identitySecret: collector-tls-v1
+  eventStoreClaim: retained-events
+  destinationID: collector-a

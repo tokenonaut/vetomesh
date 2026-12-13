@@ -1,0 +1,69 @@
+# Use the provisioned PVC names, destination ID, namespace, and verified image
+# digests. Create each Job once, with serving workloads stopped.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: initialize-channel-state
+  namespace: vetomesh-central
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: initialize
+          image: registry.example/vetomesh-operator@sha256:2222222222222222222222222222222222222222222222222222222222222222
+          args: [init-channel-state, --channel-state=/channel]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: channel
+              mountPath: /channel
+      volumes:
+        - name: channel
+          persistentVolumeClaim:
+            claimName: channel-state
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: initialize-retained-events
+  namespace: vetomesh-central
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: initialize
+          image: registry.example/vetomesh-collector@sha256:3333333333333333333333333333333333333333333333333333333333333333
+          args: [-init, -id=collector-a, -dir=/events]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: events
+              mountPath: /events
+      volumes:
+        - name: events
+          persistentVolumeClaim:
+            claimName: retained-events

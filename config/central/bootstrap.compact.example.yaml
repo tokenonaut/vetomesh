@@ -1,0 +1,42 @@
+# Create once for a new empty volume with the serving workload stopped.
+# Match the claim, destination ID, limits and verified collector image in
+# collector-compact.example-values.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: initialize-compact-events
+  namespace: vetomesh-central
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: initialize
+          image: registry.example/vetomesh-collector@sha256:3333333333333333333333333333333333333333333333333333333333333333
+          args:
+            - -init
+            - -id=collector-compact-a
+            - -dir=/events
+            - -format=compact
+            - -compact-max-records=2000000
+            - -compact-max-bytes=4294967296
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: events
+              mountPath: /events
+      volumes:
+        - name: events
+          persistentVolumeClaim:
+            claimName: compact-retained-events

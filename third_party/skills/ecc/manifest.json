@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/affaan-m/ECC",
+  "revision": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+  "revision_date": "2026-11-20T01:13:45Z",
+  "retrieved_date": "2026-12-12",
+  "license": "MIT",
+  "license_paths": [
+    "third_party/skills/ecc/LICENSE"
+  ],
+  "selected_skills": [
+    {
+      "name": "agentic-engineering",
+      "upstream_path": "skills/agentic-engineering",
+      "local_path": ".agents/skills/agentic-engineering"
+    },
+    {
+      "name": "architecture-decision-records",
+      "upstream_path": "skills/architecture-decision-records",
+      "local_path": ".agents/skills/architecture-decision-records"
+    },
+    {
+      "name": "continuous-agent-loop",
+      "upstream_path": "skills/continuous-agent-loop",
+      "local_path": ".agents/skills/continuous-agent-loop"
+    },
+    {
+      "name": "golang-patterns",
+      "upstream_path": "skills/golang-patterns",
+      "local_path": ".agents/skills/golang-patterns"
+    },
+    {
+      "name": "golang-testing",
+      "upstream_path": "skills/golang-testing",
+      "local_path": ".agents/skills/golang-testing"
+    },
+    {
+      "name": "iterative-retrieval",
+      "upstream_path": "skills/iterative-retrieval",
+      "local_path": ".agents/skills/iterative-retrieval"
+    },
+    {
+      "name": "loop-design-check",
+      "upstream_path": "skills/loop-design-check",
+      "local_path": ".agents/skills/loop-design-check"
+    },
+    {
+      "name": "parallel-execution-optimizer",
+      "upstream_path": "skills/parallel-execution-optimizer",
+      "local_path": ".agents/skills/parallel-execution-optimizer"
+    }
+  ],
+  "files": [
+    {
+      "local_path": ".agents/skills/agentic-engineering/SKILL.md",
+      "upstream_path": "skills/agentic-engineering/SKILL.md",
+      "git_blob_sha1": "263e7fc2eb35c3ecdd65254ea6e4be7466fb9903",
+      "sha256": "c626eb66387447af2878a686977e3e95476fe441a46dcab82f3163d7f8e2b66d",
+      "size": 5527,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/architecture-decision-records/SKILL.md",
+      "upstream_path": "skills/architecture-decision-records/SKILL.md",
+      "git_blob_sha1": "84f2dd608b4589f7e74e876927ddce866e12a3d1",
+      "sha256": "263b20e81801aa5fa7e75eaec6c38345c0ac028ca0edbd67b1b9071c5fcbe11f",
+      "size": 7182,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/continuous-agent-loop/SKILL.md",
+      "upstream_path": "skills/continuous-agent-loop/SKILL.md",
+      "git_blob_sha1": "6e4f12236e090fd7df5224dcf8061c3c9a5b92cc",
+      "sha256": "f228cd383a9063b3a0116c5aea02565e859992f63fae5e799adf9c9e44e2454d",
+      "size": 1190,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/golang-patterns/SKILL.md",
+      "upstream_path": "skills/golang-patterns/SKILL.md",
+      "git_blob_sha1": "78a433a993788ca076c496e5343efb046642ab6d",
+      "sha256": "6d5b957e83c469f8484ebe50dec5a8c4dd6c2bceea4341d5a953f3676e9b1c13",
+      "size": 14497,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/golang-testing/SKILL.md",
+      "upstream_path": "skills/golang-testing/SKILL.md",
+      "git_blob_sha1": "45ca4871b2e5c46891bead7f23efd094a66cb6b7",
+      "sha256": "e3399562c58590dfcbd09bfcbf8f401120a2ded0418eb33bbfca6c697ac485ad",
+      "size": 16744,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/iterative-retrieval/SKILL.md",
+      "upstream_path": "skills/iterative-retrieval/SKILL.md",
+      "git_blob_sha1": "5b4fbcd58c38701a8ef6a43f80b820f792716982",
+      "sha256": "b453b16d3e36174b8487c05ab807d0321a66c2d058812b2ae129d82824183725",
+      "size": 6786,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/loop-design-check/SKILL.md",
+      "upstream_path": "skills/loop-design-check/SKILL.md",
+      "git_blob_sha1": "c54266211898024e69b141fd1993aa9a8e678c58",
+      "sha256": "d48c239c8b9ff253d103d7de7b9839c5bf9dbd3c90eddef7c4ac612b28d71bbd",
+      "size": 11941,
+      "mode": "100644"
+    },
+    {
+      "local_path": ".agents/skills/parallel-execution-optimizer/SKILL.md",
+      "upstream_path": "skills/parallel-execution-optimizer/SKILL.md",
+      "git_blob_sha1": "5b30ecb5064eff51c02e9d2232870cccffc7302a",
+      "sha256": "7ffbdb0e88505d58be3f26154e6ce5f7e8703c36f696fe8bec352dc1f10e1ce6",
+      "size": 8598,
+      "mode": "100644"
+    },
+    {
+      "local_path": "third_party/skills/ecc/LICENSE",
+      "upstream_path": "LICENSE",
+      "git_blob_sha1": "b832b6f642312312367c07688dc7426db40a82ed",
+      "sha256": "326146379f01bb137c0a5d3c54770c1aa31076705c8b88a7f6b26a460f6221b2",
+      "size": 1071,
+      "mode": "100644"
+    }
+  ]
+}

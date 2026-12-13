@@ -1,0 +1,47 @@
+# Bind each role to the read-only operator service account explicitly.
+# Use the tenant's dedicated policy namespace, enrolled workload, and eligible Nodes.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-binding-observer
+  namespace: policies
+rules:
+  - apiGroups: ["vetomesh.security.example"]
+    resources: ["mitigationbindings"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-pod-observer
+  namespace: apps
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    resourceNames: ["audit-target"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vetomesh-operator-heartbeat-observer
+  namespace: kube-node-lease
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    resourceNames: ["worker-1"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vetomesh-operator-cluster-observer
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    resourceNames: ["kube-system", "apps"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    resourceNames: ["worker-1"]
+    verbs: ["get"]
