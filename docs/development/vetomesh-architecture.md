@@ -2,7 +2,7 @@
 
 VetoMesh separates three questions: **Is the release trusted? Does it apply to this target? Is there current evidence of the requested effect?** A valid signature does not establish applicability, applicability is not activation, and activation alone is not confirmed coverage.
 
-Kubernetes is the first target environment and Tetragon the proposed runtime backend. Go is the implementation language. See the [implementation status](implementation.md) for what has actually been checked.
+The [architecture overview](../architecture.md) introduces the Kubernetes and Linux `OBSERVE` profile. The Go adapter uses upstream Tetragon. See the [implementation status](implementation.md) for what has actually been checked.
 
 ## Installed services and node scope
 
@@ -14,44 +14,69 @@ The operator can report a proposed change without claiming it was applied. A Kub
 
 | Milestone | Component | Boundary |
 |---|---|---|
-| T01 | Go contracts, SDK, structural scenario checks, and offline CLI | Checks data and its relationships. Grants no activation authority. |
-| T02 | Go verification of a pinned OCI digest against independent publisher and validator policy | Checks release identity and integrity within a bounded local revocation window. |
-| T03 | Go inventory, applicability, and coverage; read-only Kubernetes LIST/WATCH boundary | Accounts for complete observations. Does not mutate Kubernetes or authenticate all runtime evidence by itself. |
+| T01 | [Scenario checks](../../internal/scenario) and [plugin SDK](../../pkg/plugin) | Check data and its relationships. Grant no activation authority. |
+| T02 | [OCI verifier](../../internal/trust/verify.go) | Checks release identity and integrity against publisher and validator policy within a bounded local revocation window. |
+| T03 | [Inventory and coverage](../../internal/inventory) and [Kubernetes reader](../../internal/kubeinventory) | Account for complete observations. The caller must authenticate runtime evidence. |
 | T04–T05 | [Installed node planner](node-planning.md) | Verifies the selected native observation policy against the signed release, current host, Kubernetes target and two independent enrolled peers. |
 | T06–T08 | [Linux broker and recovery](node-runtime.md) | Authenticates separate Unix clients and operation signers. A durable journal fences stale generations and recovery epochs. The vm37 adapter checks the original policy UID and Tetragon sensor. |
 | T09 | [Operator](../../internal/operator/README.md) and [external catalog](../../cmd/vetomesh-catalog/README.md) | The operator verifies release selection and live observations. A separately authorized write projects a Kubernetes Binding with its recorded UID. |
-| T10/T11 | [Node spool](../../cmd/vetomesh-node-spool/README.md) and [central collector](../../internal/collector/README.md) | Preserve source bytes and stream identity. Node checkpoint advancement requires a receipt from the enrolled destination. |
+| T10/T11 | [Node spool](../../cmd/vetomesh-node-spool/README.md) and [central collector](../../internal/collector/README.md) | Preserve admitted bytes and stream identity. Node checkpoint advancement requires a receipt from the enrolled destination. |
 
 The [T03 inventory boundary](t03-inventory-boundary.md) defines freshness and coverage requirements. [T03 lab checks](t03-kubernetes-lab.md) distinguish offline and live observations.
 
 ## Decision and data flow
 
-Solid edges show implemented interfaces. Dashed edges show integration that still needs separate end-to-end evidence. The central chart packages the catalog, operator and collector. The node CLI has its own provisioning.
+The diagrams trace information across interfaces. Each arrow describes a handoff. The [policy lifecycle](policy-lifecycle.md) uses an inert backend to exercise the signed Binding path. The [vm37 trial](../evidence/observation-owner.md) exercised the real policy owner with a local administrative grant.
+
+### From intent to a policy UID
 
 ```mermaid
-flowchart LR
-    Catalog["External catalog / PostgreSQL"] -->|signed release selection| Operator
-    Intent["MitigationDeployment"] --> Operator["Cluster operator"]
-    Approval["Approval ConfigMap and ledger"] --> Operator
+flowchart TD
+    Catalog["Catalog and pinned release"] --> Operator["Cluster operator"]
+    Intent["MitigationDeployment"] --> Operator
+    Approval["Binding approval and ledger"] --> Operator
     Operator -->|projection| Binding["MitigationBinding"]
-    Binding -.-> Plan["Installed node planner"]
-    OCI["Pinned OCI release"] --> Operator
-    OCI --> Plan
-    Readers["Enrolled runtime and capability readers"] --> Plan
-    Plan -->|guarded proposal| Broker["Node broker and journal"]
-    Recovery["Independent recovery signer"] --> Broker
-    Broker -->|one enrolled owner| Policy["TracingPolicyNamespaced"]
-    Policy --> Tetragon["Tetragon on the selected node"]
-    Broker -->|read version and policy list| Tetragon
-    Tetragon -.-> Source["Enrolled observation producer"]
-    Source -.-> Spool["Bounded Linux spool"]
-    Spool -->|mTLS| Collector["Central collector"]
-    Collector -->|commit| Store["Named durable destination"]
+    Binding -->|UID and version| Agent["Binding agent"]
+    Readers["Runtime and capability evidence"] --> Plan["Broker preparation and local planner"]
+    OCI["Pinned release"] --> Plan
+    Plan -->|proposal| Agent
+    Agent -->|offer| Signer["Independent primary signer"]
+    Signer -->|signed request via agent| Broker["Broker execution and journal"]
+    Recovery["Separate recovery authority"] -->|recovery request| Broker
+    Broker -->|Kubernetes API| Policy["TracingPolicyNamespaced"]
+    Policy --> Sensor["Tetragon on selected node"]
+    Broker -->|read version and policy list| Sensor
 ```
 
 The operator writes the approved Binding. The broker owns one namespaced Tetragon policy through the Kubernetes API. It reads the sensor separately to check whether the policy is present on the selected node. An administrator provisions the broker's target and primary and recovery authorities. The verified node proposal still needs an operation-specific grant. The collector and release catalog stay outside kernel decision processing. See the [fleet management contract](../spec/CONTROL_PLANE.md) and [plugin contract](../spec/contracts/plugin-api.md).
 
 The opt-in worker profile binds the grant to the selected Node, workload Pod and sensor instance. Admission policies reserve the scope labels for the enrolled Node and workload Pod. The broker verifies the sensor executable and Unix socket for its reads. Sensor replacement requires fresh enrollment and authorization. The recovery path checks the original policy UID and resource version before withdrawal. The worker integration issue (archived issue #152) tracks live replacement and withdrawal evidence.
+
+### From an export to a checkpoint
+
+The [node source](../../cmd/vetomesh-node-source/README.md) admits selected records. The [spool command](../../cmd/vetomesh-node-spool/README.md) can deliver retained events separately. Only one owner opens a given spool at a time. This diagram follows individual delivery of an admitted marker. The reader can also withhold a record before assigning a sequence.
+
+The [component specification](../spec/SPEC.md#41-components) proposes a gRPC collector. The [installed receiver](../../internal/collector/receiver.go) uses HTTPS with mutual TLS. The file store returns a commit proof. The collector builds the delivery receipt from that proof and the event.
+
+```mermaid
+sequenceDiagram
+    participant S as Node source
+    participant W as Local spool
+    participant C as HTTPS collector
+    participant D as File store
+    S->>S: Check export and independent capture
+    S->>S: Persist cursor reservation
+    S->>W: Append admitted marker
+    W-->>S: Return durable position
+    S->>S: Confirm cursor position
+    W->>C: Deliver envelope over mTLS
+    C->>D: Commit by event identity
+    D-->>C: Return commit proof
+    C-->>W: Issue delivery receipt
+    W->>W: Verify destination and event, then checkpoint
+```
+
+The spool participant includes its delivery client. The [vm34 trial](../evidence/one-node-durable-receipt.md) used a default sensor process marker. A buffered vm37 event lacks the independent policy UID witness required for admission. See [event delivery](event-delivery.md) for the failure cases at each write.
 
 ## Trust boundaries
 
@@ -66,6 +91,8 @@ One paginated LIST must complete at a consistent resource version for one resour
 WATCH must be initialized for the same resource and selector. Publish a new live view only after complete initialization. Disconnection invalidates freshness; a previous generation cannot mutate the new view. Deletions require the same UID, so an old event cannot delete a replacement with the same name. An event or bookmark does not prove agent presence, build identity, or capabilities. Transport, reconnection, and multi-resource consistency need their own evidence.
 
 ## Coverage per scenario and effect
+
+The [twelve-target walkthrough](coverage-example.md) maps each row to a Go fixture and shows how a replacement, a stale observation or an incomplete roster changes the result.
 
 `A` is the group of affected expected targets and `U` the group with unknown applicability. `E ⊆ A` is technically eligible for the requested effect, and `F ⊆ E` has current confirmation of that exact effect. Fleet coverage is `|F| / (|A| + |U|)`; eligible coverage is `|F| / |E|`. A zero denominator yields no result.
 

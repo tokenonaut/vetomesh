@@ -2,9 +2,29 @@
 
 VetoMesh connects a signed release to a specific Kubernetes workload. Its Linux `OBSERVE` profile asks Tetragon to record `getpid` calls in one enrolled container. The calls proceed normally. The [CVE scenarios](spec/COVERAGE.md) remain `UNTESTED`.
 
-The [central package](../config/central/README.md) runs the catalog, operator and collector. Administrators enroll [Linux nodes](../config/node-observe/README.md) separately. The diagram shows implemented interfaces. Policy ownership and event delivery were tested in separate trials.
+The diagram shows implemented interfaces. Policy ownership and event delivery were tested in separate trials.
 
 ![The operator writes an approved Binding. A separate grant lets the broker manage a Tetragon policy. A different trial delivered a process marker through the node spool to the collector.](assets/architecture.svg)
+
+## Trace a result
+
+| Question | Walkthrough |
+| --- | --- |
+| The Binding exists. Can the node apply it? | [Policy lifecycle](development/policy-lifecycle.md) follows the approval, transaction and recovery decisions. |
+| The sensor saw a match. Why is the collector empty? | [Event delivery](development/event-delivery.md) traces admission, local persistence, replay and receipts. |
+| Three targets have current evidence. Why do the percentages differ? | [Fleet coverage](development/coverage-example.md) reconstructs both denominators from a twelve-target test. |
+
+## What runs where
+
+The [central Helm chart](../config/central/README.md) packages the catalog, operator and collector. Administrators enable each service explicitly. The Linux broker and event sources require separate enrollment.
+
+| Boundary | What the administrator provisions | What to verify |
+| --- | --- | --- |
+| Control plane | Configure release selection, Binding approval and the collector destination. Run the [inventory console](console.md) separately. | The operator needs separate authority to write a Binding. The console displays signed reports and grants no activation authority. |
+| Linux host | Enroll the [broker and measurement roles](../config/node-observe/README.md). Provide the selected workload, sensor identity and separate signing authorities. | Check the original policy UID and the selected sensor independently. A Helm release cannot supply this evidence. |
+| Data plane | Enroll the [node source](../cmd/vetomesh-node-source/README.md) and its local spool. Give each stream a single writer. | Compare the source cursor, [spool checkpoint](../cmd/vetomesh-node-spool/README.md) and destination receipt. Each records a different stage of delivery. |
+
+The [component map](development/vetomesh-architecture.md) connects these installations to the Go packages. The [target design](spec/SPEC.md#4-architecture) also describes planned services.
 
 ## Follow one observation
 

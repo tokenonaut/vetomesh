@@ -44,6 +44,8 @@ The operator selects a signed OCI release for a specific workload. A separately 
 
 The [policy ownership trial](docs/evidence/observation-owner.md) and [durable receipt trial](docs/evidence/one-node-durable-receipt.md) used different events. The [architecture guide](docs/architecture.md) explains the gap and how the system handles stale or missing evidence.
 
+Trace a [policy from approval to withdrawal](docs/development/policy-lifecycle.md), follow an [event through replay](docs/development/event-delivery.md), or [calculate coverage for twelve targets](docs/development/coverage-example.md).
+
 | If you want to… | Start here |
 |---|---|
 | Understand the components | [Command and API reference](docs/reference.md) · [Detailed design](docs/development/vetomesh-architecture.md) |

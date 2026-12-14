@@ -18,6 +18,9 @@ REPO = "https://github.com/tokenonaut/vetomesh"
 PAGES = {
     "quickstart": ("Quick start", "docs/quickstart.md"),
     "architecture": ("Architecture", "docs/architecture.md"),
+    "policy-lifecycle": ("Policy lifecycle", "docs/development/policy-lifecycle.md"),
+    "event-delivery": ("Event delivery", "docs/development/event-delivery.md"),
+    "coverage-example": ("Fleet coverage", "docs/development/coverage-example.md"),
     "reference": ("Component reference", "docs/reference.md"),
     "console": ("Local console", "docs/console.md"),
     "trust": ("OCI verification", "docs/development/trust.md"),

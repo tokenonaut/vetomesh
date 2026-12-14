@@ -9,6 +9,18 @@ from scripts.checklib import strict_yaml
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_architecture_walkthroughs_are_local_and_link_back(self):
+        pages = docs.render()
+        def article_links(slug):
+            body = pages[f"{slug}.html"].partition("<article>")[2].partition("</article>")[0]
+            return docs.Links(body).urls
+
+        overview = article_links("architecture")
+        for guide in ("policy-lifecycle", "event-delivery", "coverage-example"):
+            with self.subTest(guide=guide):
+                self.assertIn(f"{guide}.html", overview)
+                self.assertIn("architecture.html", article_links(guide))
+
     def test_project_site_has_relative_routes_and_local_assets(self):
         pages = docs.render()
         self.assertIn('href="quickstart.html"', pages["index.html"])
